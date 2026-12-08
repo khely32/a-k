@@ -395,7 +395,7 @@
     /* ---------- CART ---------- */
     .cart-table-head{
         display:grid;
-        grid-template-columns:1fr 86px 74px 92px 30px;
+        grid-template-columns:1fr 104px 74px 92px 30px;
         gap:6px;
         padding:10px 16px;
         font-size:.68rem;
@@ -413,7 +413,7 @@
     }
     .cart-row{
         display:grid;
-        grid-template-columns:1fr 86px 74px 92px 30px;
+        grid-template-columns:1fr 104px 74px 92px 30px;
         gap:6px;
         align-items:center;
         padding:12px 8px;
@@ -430,7 +430,7 @@
         text-overflow:ellipsis;
     }
     .c-sku{ font-size:.7rem; color:#8b98a8; }
-    .c-qty{ display:flex; align-items:center; justify-content:center; gap:6px; }
+    .c-qty{ display:flex; align-items:center; justify-content:center; gap:4px; }
     .q-btn{
         width:24px;
         height:24px;
@@ -444,7 +444,26 @@
         transition:background .15s ease, transform .15s ease;
     }
     .q-btn:hover{ background:rgba(0,242,254,.25); transform:scale(1.1); }
-    .q-val{ min-width:20px; text-align:center; font-weight:700; color:#fff; font-size:.85rem; }
+    .q-input{
+        width:42px;
+        height:24px;
+        padding:0 2px;
+        text-align:center;
+        font-weight:700;
+        color:#fff;
+        font-size:.85rem;
+        background:rgba(0,242,254,.06);
+        border:1px solid rgba(0,242,254,.25);
+        border-radius:7px;
+        outline:none;
+        -moz-appearance:textfield;
+    }
+    .q-input:focus{
+        border-color:rgba(0,242,254,.7);
+        box-shadow:0 0 0 2px rgba(0,242,254,.15);
+    }
+    .q-input::-webkit-outer-spin-button,
+    .q-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
     .c-price{ text-align:right; font-size:.82rem; color:#aab6c4; white-space:nowrap; }
     .c-sub{ text-align:right; font-weight:800; color:#fff; font-size:.85rem; white-space:nowrap; }
     .c-x{
@@ -750,14 +769,14 @@ document.addEventListener('DOMContentLoaded', function () {
                         const sub = it.qty * it.price;
                         subtotal += sub;
                         return `
-                            <div class="cart-row">
+                            <div class="cart-row" data-price="${it.price}" data-stock="${it.stock ?? 0}">
                                 <div class="c-item">
                                     <div class="c-name">${esc(it.name)}</div>
                                     <div class="c-sku">${esc(it.sku || 'No SKU')}</div>
                                 </div>
                                 <div class="c-qty">
                                     <button class="q-btn q-dec" data-id="${id}" title="Decrease">&minus;</button>
-                                    <span class="q-val">${it.qty}</span>
+                                    <input type="number" class="q-input" data-id="${id}" value="${it.qty}" min="1" step="1" inputmode="numeric" aria-label="Quantity for ${esc(it.name)}">
                                     <button class="q-btn q-inc" data-id="${id}" title="Increase">+</button>
                                 </div>
                                 <div class="c-price">${money(it.price)}</div>
@@ -773,15 +792,143 @@ document.addEventListener('DOMContentLoaded', function () {
             });
     }
 
-    function setQty(id, qty){
-        fetch('{{ route("pos.updateQty") }}', {
+    /* ---------------- QTY CONTROLS ---------------- */
+    // Debounce timers keyed by product id so typing a multi-digit quantity
+    // only persists once the user pauses.
+    const qtyTimers = {};
+
+    // Clamp to a positive whole number no greater than the branch stock we
+    // last saw. A stock of 0 (unknown) only enforces the lower bound.
+    function clampQty(value, stock){
+        let n = parseInt(value, 10);
+        if (!Number.isFinite(n) || n < 1) n = 1;
+        if (Number.isFinite(stock) && stock > 0 && n > stock) n = stock;
+        return n;
+    }
+
+    function rowStock(row){
+        const s = parseInt(row.dataset.stock, 10);
+        return Number.isFinite(s) ? s : 0;
+    }
+
+    // Recompute each line, cart subtotal, count and grand total in place so
+    // typing feels instant. VAT is applied server-side at checkout (the cart
+    // has no VAT row), so the grand total keeps the existing subtotal basis.
+    function recalcCartTotals(){
+        let subtotal = 0;
+        let totalQty = 0;
+
+        document.querySelectorAll('#cart-items .cart-row').forEach(row => {
+            const input = row.querySelector('.q-input');
+            const price = parseFloat(row.dataset.price) || 0;
+            const raw = input ? input.value.trim() : '';
+            const qty = raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0);
+            const sub = price * qty;
+
+            const subEl = row.querySelector('.c-sub');
+            if (subEl) subEl.textContent = money(sub);
+
+            subtotal += sub;
+            totalQty += qty;
+        });
+
+        $('subtotal').textContent = money(subtotal);
+        $('cart-total').textContent = money(subtotal);
+        $('cart-count').textContent = totalQty;
+    }
+
+    // POST the quantity and reflect any server-side clamp back into the input.
+    function persistQty(id, qty, input){
+        return fetch('{{ route("pos.updateQty") }}', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
             body: JSON.stringify({ id, qty })
         })
         .then(r => r.json())
-        .then(() => loadCart());
+        .then(cart => {
+            if (!cart || !cart[id]) return cart;
+
+            if (cart[id].stock != null) {
+                const row = input && input.closest('.cart-row');
+                if (row) row.dataset.stock = cart[id].stock;
+            }
+
+            const serverQty = parseInt(cart[id].qty, 10);
+            if (input && document.body.contains(input) && Number.isFinite(serverQty)) {
+                if (input.value !== String(serverQty)) input.value = serverQty;
+                recalcCartTotals();
+            }
+            return cart;
+        })
+        .catch(err => { console.error('Update quantity failed:', err); return null; });
     }
+
+    function setQty(id, qty, input){
+        clearTimeout(qtyTimers[id]);
+        return persistQty(id, qty, input);
+    }
+
+    function scheduleQtyPersist(input){
+        const row = input.closest('.cart-row');
+        if (!row) return;
+        const id = input.dataset.id;
+
+        clearTimeout(qtyTimers[id]);
+        qtyTimers[id] = setTimeout(() => {
+            // Leave a temporarily empty field alone; focusout/checkout will
+            // restore a valid quantity.
+            if (input.value.trim() === '') return;
+
+            const qty = clampQty(input.value, rowStock(row));
+            if (input.value !== String(qty)) input.value = qty;
+            recalcCartTotals();
+            setQty(id, qty, input);
+        }, 400);
+    }
+
+    function finalizeQtyInput(input){
+        if (!input || !document.body.contains(input)) return;
+        const row = input.closest('.cart-row');
+        if (!row) return;
+
+        clearTimeout(qtyTimers[input.dataset.id]);
+        // Empty, invalid or non-positive values revert to 1 (or the stock cap).
+        const qty = clampQty(input.value, rowStock(row));
+        input.value = qty;
+        recalcCartTotals();
+        setQty(input.dataset.id, qty, input);
+    }
+
+    // Persist every typed quantity before checkout so the session cart matches
+    // exactly what the user sees on screen.
+    function flushQtyInputs(){
+        const jobs = [];
+        document.querySelectorAll('#cart-items .q-input').forEach(input => {
+            const row = input.closest('.cart-row');
+            if (!row) return;
+
+            clearTimeout(qtyTimers[input.dataset.id]);
+            const qty = clampQty(input.value, rowStock(row));
+            if (input.value !== String(qty)) input.value = qty;
+            jobs.push(setQty(input.dataset.id, qty, input));
+        });
+        recalcCartTotals();
+        return Promise.all(jobs);
+    }
+
+    // Instant recalculation while typing; debounced persistence.
+    document.addEventListener('input', function (e) {
+        const input = e.target.closest('.q-input');
+        if (!input) return;
+        recalcCartTotals();
+        scheduleQtyPersist(input);
+    });
+
+    // On blur / commit, normalise empty or out-of-range values.
+    document.addEventListener('focusout', function (e) {
+        const input = e.target.closest('.q-input');
+        if (input) finalizeQtyInput(input);
+    });
 
     /* ---------------- DELEGATED CLICKS ---------------- */
     document.addEventListener('click', function (e) {
@@ -804,15 +951,27 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const inc = e.target.closest('.q-inc');
         if (inc) {
-            const val = parseInt(inc.closest('.cart-row').querySelector('.q-val').textContent, 10);
-            setQty(inc.dataset.id, val + 1);
+            const row = inc.closest('.cart-row');
+            const input = row.querySelector('.q-input');
+            const current = parseInt(input.value, 10);
+            const step = Number.isFinite(current) ? current : 1;
+            const next = clampQty(step + 1, rowStock(row));
+            input.value = next;
+            recalcCartTotals();
+            setQty(inc.dataset.id, next, input);
             return;
         }
 
         const dec = e.target.closest('.q-dec');
         if (dec) {
-            const val = parseInt(dec.closest('.cart-row').querySelector('.q-val').textContent, 10);
-            setQty(dec.dataset.id, val - 1);
+            const row = dec.closest('.cart-row');
+            const input = row.querySelector('.q-input');
+            const current = parseInt(input.value, 10);
+            const step = Number.isFinite(current) ? current : 2;
+            const next = clampQty(step - 1, rowStock(row));
+            input.value = next;
+            recalcCartTotals();
+            setQty(dec.dataset.id, next, input);
             return;
         }
 
@@ -887,7 +1046,10 @@ document.addEventListener('DOMContentLoaded', function () {
     $('checkout-btn').addEventListener('click', function () {
         const customerIdEl = $('customer-id');
         const customerId = customerIdEl ? customerIdEl.value.trim() : '';
-        fetch('{{ route("pos.checkout") }}', {
+
+        // Persist any quantities still sitting in the inputs (including a
+        // value the user typed but has not blurred yet) before selling.
+        flushQtyInputs().then(() => fetch('{{ route("pos.checkout") }}', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
             body: JSON.stringify({ payment_method: paymentMethod, customer_id: customerId })
@@ -903,7 +1065,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 alert(d.error);
             }
         })
-        .catch(() => { alert('Checkout failed. Please try again.'); });
+        .catch(() => { alert('Checkout failed. Please try again.'); }));
     });
 
     /* ---------------- INIT ---------------- */
