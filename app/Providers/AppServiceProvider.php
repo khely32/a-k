@@ -49,8 +49,11 @@ class AppServiceProvider extends ServiceProvider
             }
 
             // Chronological, per-branch notification feed for the bell menu.
-            // Scoped to the authenticated user's own branch.
-            $notifications = $user ? BranchNotifications::forBranch($user->branch_id) : [];
+            // Scoped to the authenticated user's own branch, minus anything they
+            // explicitly cleared from their own feed.
+            $notifications = $user
+                ? BranchNotifications::forBranch($user->branch_id, $user->notifications_cleared_at)
+                : [];
 
             // "Mark all as read" stores the moment in the session; anything
             // newer than that is still unread (drives the bell badge).

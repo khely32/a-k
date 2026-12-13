@@ -350,7 +350,7 @@ body{
                     <li class="dropdown-header d-flex justify-content-between align-items-center px-3">
                         <span style="color:#fff;">Notifications</span>
                         @if(!empty($notifications))
-                            <form method="POST" action="{{ route('notifications.read') }}" style="margin:0;">
+                            <form method="POST" action="{{ route('notifications.read') }}" id="notifMarkForm" style="margin:0;">
                                 @csrf
                                 <button type="submit" style="background:none;border:0;padding:0;cursor:pointer;font-size:0.8rem;color:#cbd5e1;">Mark all as read</button>
                             </form>
@@ -376,6 +376,17 @@ body{
                         <div style="padding:12px;color:#94a3b8;text-align:center;font-size:13px;">No notifications</div>
                     @endforelse
                     </div>
+                    @if(!empty($notifications))
+                        <li id="notifFooter" style="position:sticky;bottom:0;border-top:1px solid rgba(255,255,255,0.08);background:#0f172a;padding:6px 8px;">
+                            <form method="POST" action="{{ route('notifications.clear') }}" id="notifClearForm" style="margin:0;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" id="notifClearBtn" style="display:block;width:100%;background:transparent;border:0;border-radius:6px;padding:6px 8px;cursor:pointer;font-size:0.8rem;font-weight:500;color:#94a3b8;transition:color .15s ease,background-color .15s ease;" onmouseover="this.style.color='#fb7185';this.style.backgroundColor='rgba(251,113,133,0.08)'" onmouseout="this.style.color='#94a3b8';this.style.backgroundColor='transparent'">
+                                    <i class="bi bi-trash3 me-1"></i> Clear all
+                                </button>
+                            </form>
+                        </li>
+                    @endif
                 </ul>
             </div>
         </div>
@@ -432,6 +443,64 @@ body{
 })();
 </script>
 @endif
+
+@auth
+<script>
+(function () {
+    'use strict';
+
+    var form = document.getElementById('notifClearForm');
+    if (!form) return;
+
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    var btn = document.getElementById('notifClearBtn');
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        if (!window.confirm('Clear all notifications? This cannot be undone.')) {
+            return;
+        }
+
+        if (btn) btn.disabled = true;
+
+        fetch(form.action, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': csrfMeta ? csrfMeta.getAttribute('content') : '',
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            credentials: 'same-origin'
+        }).then(function (response) {
+            if (!response.ok) throw new Error('Clear all failed');
+            return response.json();
+        }).then(function () {
+            // Empty the list in place so the dropdown stays open and the user
+            // immediately sees the clean "No notifications" state.
+            var menu = form.closest('.dropdown-menu');
+            var list = menu ? menu.querySelector('.notif-list') : null;
+            if (list) {
+                list.innerHTML = '<div style="padding:12px;color:#94a3b8;text-align:center;font-size:13px;">No notifications</div>';
+            }
+
+            // Reset the navbar badge and retire both bulk actions.
+            var badge = document.querySelector('#notifDropdownBtn .badge');
+            if (badge) badge.remove();
+
+            var markForm = document.getElementById('notifMarkForm');
+            if (markForm) markForm.remove();
+
+            var footer = document.getElementById('notifFooter');
+            if (footer) footer.remove();
+        }).catch(function () {
+            if (btn) btn.disabled = false;
+            window.alert('Could not clear notifications. Please try again.');
+        });
+    });
+})();
+</script>
+@endauth
 
 @yield('scripts')
 </body>

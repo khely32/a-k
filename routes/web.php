@@ -146,6 +146,7 @@ Route::middleware(['auth'])->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::post('/notifications/read', [\App\Http\Controllers\NotificationController::class, 'markRead'])->name('notifications.read');
+    Route::delete('/notifications/clear-all', [\App\Http\Controllers\NotificationController::class, 'clearAll'])->name('notifications.clear');
     Route::get('/transfers/check-stock', [StockTransferController::class, 'checkStock'])->name('transfers.checkStock');
     Route::get('/transfer-history', [StockTransferController::class, 'history'])->name('transfers.history');
     Route::patch('/transfers/{id}/confirm', [StockTransferController::class, 'confirmReceipt'])->middleware('throttle:10,1')->name('transfers.confirm');

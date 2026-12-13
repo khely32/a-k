@@ -59,6 +59,7 @@ protected $fillable = [
         return [
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'notifications_cleared_at' => 'datetime',
         ];
     }
 }

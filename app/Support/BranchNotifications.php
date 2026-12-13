@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Inventory;
 use App\Models\StockTransfer;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -22,9 +23,11 @@ class BranchNotifications
     public const LOW_STOCK_THRESHOLD = 10;
 
     /**
+     * @param  \Illuminate\Support\Carbon|null  $clearedAt  A user's "Clear all"
+     *         watermark. Feed entries at or before it are treated as deleted.
      * @return array<int, array{type:string,icon:string,title:string,message:string,url:string,time:\Illuminate\Support\Carbon|null}>
      */
-    public static function forBranch(?int $branchId): array
+    public static function forBranch(?int $branchId, ?Carbon $clearedAt = null): array
     {
         if (! $branchId) {
             return [];
@@ -49,6 +52,16 @@ class BranchNotifications
 
             return $bt <=> $at;
         });
+
+        // The feed is derived from live branch data, so "Clear all" is applied
+        // as a per-user watermark: anything the user had already seen when they
+        // cleared is gone, but newer activity still comes through. Entries with
+        // no timestamp are considered older than any clear and stay hidden.
+        if ($clearedAt) {
+            $feed = array_values(array_filter($feed, function (array $n) use ($clearedAt) {
+                return $n['time'] !== null && $n['time']->gt($clearedAt);
+            }));
+        }
 
         return array_slice($feed, 0, 25);
     }
