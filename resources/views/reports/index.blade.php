@@ -742,7 +742,6 @@
                     title="Jump back to today">Today</button>
         </div>
     </div>
-    <div class="rpt-auto"><span class="dot"></span> Auto-refreshing</div>
 </div>
 
 <!-- KPI Row -->
@@ -1417,10 +1416,7 @@ document.addEventListener('DOMContentLoaded', function () {
             refreshForDate();
         });
     }
-
-    setInterval(fetchData, 5000);
-
-    /* ═══ Branch Analytics ═══ */
+/* ═══ Branch Analytics ═══ */
     @if($isMainBranch)
     var baPerformanceChart = null, baComparisonChart = null;
     var baFont = '#8A8F9E';
@@ -1610,11 +1606,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     initDailyIncome();
-    setInterval(fetchDailyIncome, 5000);
-
-    fetchBranchAnalytics();
-    setInterval(fetchBranchAnalytics, 15000);
-    @endif
+fetchBranchAnalytics();
+@endif
 });
 </script>
 @endsection

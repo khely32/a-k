@@ -266,8 +266,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (startDate) startDate.addEventListener('change', fetchTransactions);
     if (endDate) endDate.addEventListener('change', fetchTransactions);
     if (resetBtn) resetBtn.addEventListener('click', resetFilters);
-
-    setInterval(fetchTransactions, 5000);
     fetchTransactions();
 });
 </script>

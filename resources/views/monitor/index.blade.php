@@ -410,8 +410,6 @@
         <div class="last-updated">
             <i class="fas fa-sync-alt" id="sync-icon"></i>
             Last updated: <span id="last-updated-time">just now</span>
-            <span style="margin: 0 8px;">|</span>
-            Auto-refreshes every <strong>5s</strong>
         </div>
         <div class="card-actions">
             <a href="{{ route('transfers.index') }}" class="btn-cyber-neon" style="--neon-cyan: var(--neon-purple);">
@@ -589,8 +587,6 @@ document.addEventListener('DOMContentLoaded', function () {
     branchFilter.addEventListener('change', fetchStockData);
     stockFilter.addEventListener('change', fetchStockData);
     categoryFilter.addEventListener('change', fetchStockData);
-
-    setInterval(fetchStockData, 5000);
 
     fetchStockData();
 });

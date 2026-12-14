@@ -47,30 +47,14 @@ class AutoRefreshMetaTest extends TestCase
         ]);
     }
 
-    public function test_index_pages_carry_the_live_refresh_flag(): void
+    public function test_pages_do_not_auto_refresh_every_five_seconds(): void
     {
-        $html = $this->actingAs($this->user)->get('/products')->assertOk()->getContent();
-
-        $this->assertStringContainsString('window.AK_AUTO_REFRESH = true;', $html);
-        $this->assertStringContainsString('var REFRESH_MS = 5000', $html);
-    }
-
-    public function test_create_edit_pos_and_inventory_pages_are_keepalive_only(): void
-    {
-        foreach (['/products/create', '/products/'.$this->product->id.'/edit', '/pos', '/inventory'] as $uri) {
+        foreach (['/products', '/products/create', '/products/'.$this->product->id.'/edit', '/pos', '/inventory'] as $uri) {
             $html = $this->actingAs($this->user)->get($uri)->assertOk()->getContent();
 
-            $this->assertStringContainsString(
-                'window.AK_AUTO_REFRESH = false;',
-                $html,
-                "expected {$uri} to disable auto-refresh"
-            );
-            $this->assertStringNotContainsString('window.AK_AUTO_REFRESH = true;', $html);
-            $this->assertStringContainsString(
-                'setInterval(keepAlive, KEEPALIVE_MS)',
-                $html,
-                "expected {$uri} to keep the instance warm"
-            );
+            $this->assertStringNotContainsString('window.AK_AUTO_REFRESH', $html, "expected {$uri} to have no auto-refresh flag");
+            $this->assertStringNotContainsString('REFRESH_MS', $html, "expected {$uri} to have no refresh interval");
+            $this->assertStringNotContainsString('location.reload()', $html, "expected {$uri} to not reload the page automatically");
         }
     }
 }
