@@ -152,6 +152,7 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/transfers/{id}/confirm', [StockTransferController::class, 'confirmReceipt'])->middleware('throttle:10,1')->name('transfers.confirm');
     Route::patch('/transfers/{id}/approve', [StockTransferController::class, 'approve'])->middleware('throttle:10,1')->name('transfers.approve');
     Route::patch('/transfers/{id}/reject', [StockTransferController::class, 'reject'])->middleware('throttle:10,1')->name('transfers.reject');
+    Route::delete('/stock-transfers/{id}', [StockTransferController::class, 'destroy'])->middleware('throttle:10,1')->name('stock-transfers.destroy');
 
     /*
     |--------------------------------------------------------------------------

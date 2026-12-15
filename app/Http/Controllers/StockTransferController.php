@@ -232,4 +232,22 @@ if (strtolower($user->role) === 'owner') {
         $transfer->save();
         return redirect()->back()->with('success', 'Transfer received successfully.');
     }
+
+    public function destroy($id)
+    {
+        $user = Auth::user();
+        if (strtolower((string) $user->role) !== 'owner') {
+            abort(403, 'Only the owner can delete stock transfer records.');
+        }
+
+        $stockTransfer = StockTransfer::findOrFail($id);
+
+        if ($stockTransfer->status === 'pending') {
+            return redirect()->back()->with('error', 'Pending transfers cannot be deleted. Approve or reject the request first.');
+        }
+
+        $stockTransfer->delete();
+
+        return redirect()->back()->with('success', 'Stock transfer record deleted successfully.');
+    }
 }
