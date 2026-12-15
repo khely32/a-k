@@ -58,14 +58,14 @@
         .tb-btn:active{transform:scale(.97)}
         .tb-print{
             background:linear-gradient(135deg,#22c55e,#16a34a);
-            color:#fff;box-shadow:0 8px 20px rgba(34,197,94,.35);
+            color:var(--text);box-shadow:0 8px 20px rgba(34,197,94,.35);
         }
         .tb-print:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(34,197,94,.55)}
         .tb-back{
             background:rgba(255,255,255,.06);
             color:#dfe6f0;border:1px solid rgba(255,255,255,.14);
         }
-        .tb-back:hover{background:rgba(255,46,85,.16);border-color:rgba(255,46,85,.5);color:#fff}
+        .tb-back:hover{background:rgba(255,46,85,.16);border-color:rgba(255,46,85,.5);color:var(--text)}
 
         @media print{
             @page{size:80mm auto;margin:4mm}

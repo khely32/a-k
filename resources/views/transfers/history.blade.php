@@ -68,13 +68,13 @@
     .hist-table tbody tr:hover{ background:rgba(0,229,255,.06); }
     .hist-table tbody tr:last-child td{ border-bottom:none; }
     .hist-table .hist-product{ color:#f1f5f9; font-weight:500; }
-    .hist-table .hist-date{ color:#94a3b8; }
+    .hist-table .hist-date{ color:var(--muted); }
     .hist-table .hist-qty{
         color:var(--green);
         font-weight:700;
         text-align:right;
     }
-    .hist-empty{ color:#94a3b8; }
+    .hist-empty{ color:var(--muted); }
 </style>
 <div class="container-fluid py-4">
 

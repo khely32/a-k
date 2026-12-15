@@ -3,20 +3,20 @@
 @section('content')
 <style>
     .inv-add-wrap{width:100%;padding:0;}
-    .inv-add-card{width:100%;max-width:1100px;margin:0 auto;background:#131B26;border:1px solid #1E293B;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.02);}
+    .inv-add-card{width:100%;max-width:1100px;margin:0 auto;background:var(--card);border:1px solid var(--border2);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.02);}
     .inv-add-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:20px 28px;border-bottom:1px solid #1E293B;}
-    .inv-add-title{color:#fff;font-size:1.4rem;font-weight:700;margin:0;}
+    .inv-add-title{color:var(--text);font-size:1.4rem;font-weight:700;margin:0;}
     .inv-add-icon{color:#10B981;font-size:1.3rem;}
     .inv-add-body{padding:28px;}
-    .inv-add-back{background:#1E293B;border:1px solid #334155;color:#94A3B8;border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;text-decoration:none;transition:.15s;}
-    .inv-add-back:hover{background:#334155;color:#fff;border-color:#475569;text-decoration:none;}
-    .inv-add-label{display:block;color:#94A3B8;font-size:.82rem;font-weight:600;margin-bottom:.4rem;}
-    .inv-add-body .form-control,.inv-add-body .form-select{background:#1D283A;border:1px solid #334155;color:#fff;border-radius:8px;}
-    .inv-add-body .form-control:focus,.inv-add-body .form-select:focus{background:#1D283A;border-color:#059669;color:#fff;box-shadow:0 0 0 3px rgba(5,150,105,.22);}
+    .inv-add-back{background:var(--surface-2);border:1px solid #334155;color:var(--muted);border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;text-decoration:none;transition:.15s;}
+    .inv-add-back:hover{background:var(--surface-3);color:var(--text);border-color:#475569;text-decoration:none;}
+    .inv-add-label{display:block;color:var(--muted);font-size:.82rem;font-weight:600;margin-bottom:.4rem;}
+    .inv-add-body .form-control,.inv-add-body .form-select{background:#1D283A;border:1px solid #334155;color:var(--input-text);border-radius:8px;}
+    .inv-add-body .form-control:focus,.inv-add-body .form-select:focus{background:#1D283A;border-color:#059669;color:var(--input-text);box-shadow:0 0 0 3px rgba(5,150,105,.22);}
     .inv-add-body .form-control::placeholder{color:#64748B;opacity:1;}
-    .inv-add-body .form-select option{background:#1D283A;color:#fff;}
-    .inv-add-body .form-control:disabled,.inv-add-body .form-select:disabled{background:rgba(29,40,58,.6);color:#94A3B8;border-color:#334155;}
-    .inv-add-body .text-muted{color:#94A3B8!important;}
+    .inv-add-body .form-select option{background:#1D283A;color:var(--input-text);}
+    .inv-add-body .form-control:disabled,.inv-add-body .form-select:disabled{background:rgba(29,40,58,.6);color:var(--muted);border-color:#334155;}
+    .inv-add-body .text-muted{color:var(--muted)!important;}
     .inv-add-footer{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;padding:16px 28px 24px;border-top:1px solid #1E293B;}
     .inv-add-clear{background:transparent;border:1px solid rgba(239,68,68,.4);color:#F87171;border-radius:8px;padding:10px 20px;font-weight:600;font-size:.82rem;transition:.15s;}
     .inv-add-clear:hover{background:rgba(239,68,68,.15);color:#FCA5A5;border-color:rgba(239,68,68,.6);}
@@ -85,7 +85,7 @@
                         <div class="d-flex align-items-center gap-2">
                             <input type="text" name="color" id="color" class="form-control"
                                    value="{{ old('color') }}" placeholder="e.g., Red, Gloss Black" autocomplete="off">
-                            <span id="color-swatch" style="width:32px;height:32px;border-radius:6px;background:#334155;border:1px solid rgba(255,255,255,0.2);flex-shrink:0;"></span>
+                            <span id="color-swatch" style="width:32px;height:32px;border-radius:6px;background:var(--surface-3);border:1px solid rgba(255,255,255,0.2);flex-shrink:0;"></span>
                         </div>
                     </div>
 

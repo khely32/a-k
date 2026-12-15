@@ -3,21 +3,21 @@
 @section('content')
 <style>
     .add-page{flex:1;display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 40px);padding:32px 0;}
-    .add-product-card{width:100%;max-width:760px;margin:0 auto;background:#131B26;border:1px solid #1E293B;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.02);}
+    .add-product-card{width:100%;max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--border2);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.02);}
     .add-product-body{padding:28px;}
     .add-product-header{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid #1E293B;}
-    .add-product-title{color:#fff;font-size:1.5rem;font-weight:700;letter-spacing:.01em;margin:0;}
+    .add-product-title{color:var(--text);font-size:1.5rem;font-weight:700;letter-spacing:.01em;margin:0;}
     .add-product-icon{color:#10B981;font-size:1.35rem;}
-    .form-label{color:#94A3B8;font-size:.875rem;font-weight:500;margin-bottom:.4rem;}
-    .add-product-body .form-control,.add-product-body .form-select{background:#1D283A;border:1px solid #334155;color:#fff;border-radius:8px;}
-    .add-product-body .form-control:focus,.add-product-body .form-select:focus{background:#1D283A;border-color:#059669;color:#fff;box-shadow:0 0 0 3px rgba(5,150,105,.22);}
+    .form-label{color:var(--muted);font-size:.875rem;font-weight:500;margin-bottom:.4rem;}
+    .add-product-body .form-control,.add-product-body .form-select{background:#1D283A;border:1px solid #334155;color:var(--input-text);border-radius:8px;}
+    .add-product-body .form-control:focus,.add-product-body .form-select:focus{background:#1D283A;border-color:#059669;color:var(--input-text);box-shadow:0 0 0 3px rgba(5,150,105,.22);}
     .add-product-body .form-control::placeholder,.add-product-body .form-select::placeholder{color:#64748B;opacity:1;}
-    .add-product-body .form-control:disabled,.add-product-body .form-select:disabled{background:rgba(29,40,58,.6);color:#94A3B8;border-color:#334155;}
-    .add-product-body .form-select option{background:#1D283A;color:#fff;}
-    .add-product-body .text-muted{color:#94A3B8!important;}
+    .add-product-body .form-control:disabled,.add-product-body .form-select:disabled{background:rgba(29,40,58,.6);color:var(--muted);border-color:#334155;}
+    .add-product-body .form-select option{background:#1D283A;color:var(--input-text);}
+    .add-product-body .text-muted{color:var(--muted)!important;}
     .invalid-feedback{color:#f87171;}
-    .btn-add-cancel{background:#334155;border:1px solid #475569;color:#E2E8F0;border-radius:8px;padding:8px 20px;font-weight:600;}
-    .btn-add-cancel:hover{background:#475569;color:#fff;border-color:#64748B;}
+    .btn-add-cancel{background:var(--surface-3);border:1px solid #475569;color:#E2E8F0;border-radius:8px;padding:8px 20px;font-weight:600;}
+    .btn-add-cancel:hover{background:#475569;color:var(--text);border-color:#64748B;}
     .btn-add-save{background:#059669;border:none;color:#fff;border-radius:8px;padding:8px 24px;font-weight:600;transition:.2s;}
     .btn-add-save:hover{background:#047857;color:#fff;box-shadow:0 0 18px rgba(5,150,105,.4);}
     .add-product-footer{display:flex;justify-content:flex-end;gap:12px;padding:16px 28px 24px;border-top:1px solid #1E293B;}
@@ -85,7 +85,7 @@
                             <label for="color" class="form-label">Color / Shade <span class="text-muted">(Spray Paint)</span></label>
                             <div class="d-flex align-items-center gap-2">
                                 <input type="text" name="color" id="color" class="form-control" value="{{ old('color') }}" placeholder="e.g., Red, Gloss Black, Metallic Blue" autocomplete="off">
-                                <span id="color-swatch" style="width:30px;height:30px;border-radius:6px;background:#334155;border:1px solid rgba(255,255,255,0.25);flex-shrink:0;display:inline-block;"></span>
+                                <span id="color-swatch" style="width:30px;height:30px;border-radius:6px;background:var(--surface-3);border:1px solid rgba(255,255,255,0.25);flex-shrink:0;display:inline-block;"></span>
                             </div>
                             <small class="text-muted">Use for spray paint / aerosol products</small>
                         </div>

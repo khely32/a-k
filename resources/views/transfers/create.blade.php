@@ -34,13 +34,13 @@
         font-size: 0.68rem;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        color: #94A3B8;
+        color: var(--muted);
         font-weight: 600;
         margin-bottom: 6px;
         display: block;
     }
     .create-input {
-        background: #1E293B;
+        background: var(--surface-2);
         border: 1px solid #475569;
         border-radius: 10px;
         color: #FFFFFF;
@@ -62,11 +62,11 @@
     .create-input[disabled] {
         background: rgba(30, 41, 59, 0.6);
         border-color: #334155;
-        color: #94A3B8;
+        color: var(--muted);
         cursor: not-allowed;
     }
     .create-select {
-        background: #1E293B;
+        background: var(--surface-2);
         border: 1px solid #475569;
         border-radius: 10px;
         color: #FFFFFF;
@@ -87,7 +87,7 @@
         box-shadow: 0 0 0 3px rgba(0, 230, 118, 0.15);
     }
     .create-select option {
-        background: #1E293B;
+        background: var(--surface-2);
         color: #FFFFFF;
     }
     .create-btn-submit {
@@ -154,7 +154,7 @@
         border-color: rgba(0, 230, 118, 0.2);
     }
     #product_results {
-        background: #0F172A;
+        background: var(--surface);
         border: 1px solid rgba(30, 41, 59, 0.8);
         border-radius: 12px;
         box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 230, 118, 0.06);
@@ -171,7 +171,7 @@
     #product_results .list-group-item {
         --bs-list-group-bg: transparent;
         background: #0B1120;
-        color: #fff;
+        color: var(--text);
         border: none;
         border-bottom: 1px solid rgba(30, 41, 59, 0.6);
         border-radius: 0;
@@ -186,7 +186,7 @@
         outline: none;
     }
     #product_results .fw-semibold {
-        color: #fff;
+        color: var(--text);
         font-weight: 600;
         font-size: 0.85rem;
     }
@@ -314,7 +314,7 @@
                                             <strong id="stock_product_name" style="color:#FFFFFF"></strong>
                                             <span id="stock_badge" class="stock-badge ms-2"></span>
                                         </div>
-                                        <div class="text-end small" style="color:#94A3B8">
+                                        <div class="text-end small" style="color:var(--muted)">
                                             Qty Available: <strong id="stock_qty" style="color:#FFFFFF">0</strong>
                                         </div>
                                     </div>
@@ -378,7 +378,7 @@ productSearch.addEventListener('input', function () {
         ).slice(0, 10);
 
         if (matches.length === 0) {
-            productResults.innerHTML = '<div class="p-2" style="color:#94A3B8;font-size:0.82rem">No products found.</div>';
+            productResults.innerHTML = '<div class="p-2" style="color:var(--muted);font-size:0.82rem">No products found.</div>';
             productResults.style.display = 'block';
             productIdInput.value = '';
             stockInfo.style.display = 'none';

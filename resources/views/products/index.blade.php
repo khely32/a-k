@@ -45,8 +45,8 @@ foreach ($products as $p) { foreach ($branches as $br) { $q = $p->branch_stock[$
     #productsTable tbody tr:hover td{background:rgba(30,41,59,.45) !important;}
     .product-row{transition:background .15s ease;}
     .product-row:hover{background:rgba(30,41,59,.45)!important;}
-    .btn.act-dark{background:#1E293B;color:#E2E8F0;border:1px solid #334155;}
-    .btn.act-dark:hover{background:#334155!important;color:#fff!important;border-color:#475569;}
+    .btn.act-dark{background:var(--surface-2);color:#E2E8F0;border:1px solid #334155;}
+    .btn.act-dark:hover{background:var(--surface-3)!important;color:var(--text)!important;border-color:#475569;}
 </style>
 
 <div class="container-fluid py-4">
@@ -209,7 +209,7 @@ foreach ($products as $p) { foreach ($branches as $br) { $q = $p->branch_stock[$
     </div>
 
     <!-- Products Table with Multi-Branch Stock -->
-    <div class="card border-0 shadow-sm" style="background:#0F172A;background-color:#0F172A;--bs-card-bg:#0F172A;border:1px solid #1E293B;border-radius:18px;overflow-x:auto;">
+    <div class="card border-0 shadow-sm" style="background:var(--surface);background-color:#0F172A;--bs-card-bg:#0F172A;border:1px solid var(--border2);border-radius:18px;overflow-x:auto;">
         <div class="table-responsive" style="min-width:0;">
             <table class="table table-hover align-middle mb-0" id="productsTable">
                 <thead>
@@ -226,7 +226,7 @@ foreach ($products as $p) { foreach ($branches as $br) { $q = $p->branch_stock[$
                             <span class="bc-dot" style="background:{{ $bc[$branch->id] ?? '#94A3B8' }};"></span>{{ $ba[$branch->id] }}
                         </th>
                         @endforeach
-                        <th class="py-3" style="color:#fff;font-weight:700;font-size:.75rem;text-align:center;min-width:60px;">Total</th>
+                        <th class="py-3" style="color:var(--text);font-weight:700;font-size:.75rem;text-align:center;min-width:60px;">Total</th>
                         <th class="py-3 text-center pe-4" style="color:var(--cyan);font-weight:700;font-size:.75rem;width:90px;">Actions</th>
                     </tr>
                 </thead>
@@ -242,18 +242,18 @@ foreach ($products as $p) { foreach ($branches as $br) { $q = $p->branch_stock[$
                         data-part="{{ strtolower($product->part_family ?? '') }}"
                         data-serial="{{ strtolower($product->serial_number) }}">
                         <td class="ps-4 fw-bold" style="font-family:monospace;color:#22D3EE;font-size:.82rem;">{{ $product->serial_number }}</td>
-                        <td class="fw-semibold" style="color:#fff;font-size:.85rem;">{{ $product->name }}</td>
-                        <td><span class="badge" style="background:#1E293B;color:#CBD5E1;border:1px solid #334155;font-weight:600;font-size:.72rem;">{{ $product->brand ?? 'N/A' }}</span></td>
-                        <td><span class="badge" style="background:#1E293B;color:#CBD5E1;border:1px solid #334155;font-weight:600;font-size:.72rem;">{{ $product->category ?? 'Uncategorized' }}</span></td>
+                        <td class="fw-semibold" style="color:var(--text);font-size:.85rem;">{{ $product->name }}</td>
+                        <td><span class="badge" style="background:var(--surface-2);color:#CBD5E1;border:1px solid #334155;font-weight:600;font-size:.72rem;">{{ $product->brand ?? 'N/A' }}</span></td>
+                        <td><span class="badge" style="background:var(--surface-2);color:#CBD5E1;border:1px solid #334155;font-weight:600;font-size:.72rem;">{{ $product->category ?? 'Uncategorized' }}</span></td>
                         <td>
                             @if($product->color)
-                            <span style="display:inline-flex;align-items:center;gap:4px;color:#94A3B8;font-size:.82rem;">
+                            <span style="display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:.82rem;">
                                 <span style="width:12px;height:12px;border-radius:50%;background:{{ productColorHex($product->color) }};display:inline-block;border:1px solid #334155;"></span>
                                 {{ $product->color }}
                             </span>
-                            @else <span style="color:#94A3B8;">—</span> @endif
+                            @else <span style="color:var(--muted);">—</span> @endif
                         </td>
-                        <td style="color:#94A3B8;font-size:.82rem;">{{ $product->size ?: '—' }}</td>
+                        <td style="color:var(--muted);font-size:.82rem;">{{ $product->size ?: '—' }}</td>
                         <td class="fw-bold" style="color:#34D399;font-size:.82rem;">&#8369;{{ number_format($product->price, 2) }}</td>
                         @foreach($branches as $branch)
                         @php $qty = $product->branch_stock[$branch->id] ?? 0; @endphp
@@ -291,7 +291,7 @@ foreach ($products as $p) { foreach ($branches as $br) { $q = $p->branch_stock[$
                     @empty
                     <tr style="background:#0B1120;">
                         <td colspan="{{ 7 + count($branches) + 2 }}" class="text-center py-5" style="color:#64748b;">
-                            <i class="bi bi-inboxes fs-1 d-block mb-3" style="color:#94a3b8;"></i>
+                            <i class="bi bi-inboxes fs-1 d-block mb-3" style="color:var(--muted);"></i>
                             <span class="fs-5">No parts found.</span>
                         </td>
                     </tr>

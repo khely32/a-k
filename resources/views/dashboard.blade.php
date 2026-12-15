@@ -59,7 +59,7 @@
 
 /* Neon Text */
 .neon-text-green{
-    color:#fff;
+    color:var(--text);
     text-shadow:
         0 0 5px #fff,
         0 0 10px #fff,

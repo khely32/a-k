@@ -2,7 +2,7 @@
 
 @section('content')
 <style>
-    :root{
+    [data-theme="dark"]{
         --cyan:#00e5ff;
         --purple:#7c3aed;
         --green:#00ff88;
@@ -12,15 +12,23 @@
         --card:#1e293b;
         --border:rgba(0,229,255,.2);
     }
+    [data-theme="light"]{
+        --cyan:#0891B2;
+        --purple:#7c3aed;
+        --green:#059669;
+        --orange:#D97706;
+        --red:#E11D48;
+        --bg:#F3F6FB;
+        --card:#FFFFFF;
+        --border:rgba(15,23,42,.12);
+    }
 
     .glass-card{
-        background:rgba(30,41,59,.88);
+        background:var(--card);
         backdrop-filter:blur(14px);
         border:1px solid var(--border);
         border-radius:20px;
-        box-shadow:
-            0 0 20px rgba(0,229,255,.08),
-            0 0 40px rgba(124,58,237,.08);
+        box-shadow:0 4px 20px var(--shadow-color);
     }
 
     .title-glow{
@@ -82,7 +90,7 @@
 
     .neon-red:hover{
         background:var(--red);
-        color:#fff;
+        color:var(--text);
         box-shadow:0 0 25px var(--red);
     }
 
@@ -94,7 +102,7 @@
 
     .neon-purple:hover{
         background:var(--purple);
-        color:#fff;
+        color:var(--text);
         box-shadow:0 0 25px var(--purple);
     }
 
@@ -112,7 +120,7 @@
     }
 
     thead{
-        background:linear-gradient(90deg,#111827,#1e293b);
+        background:var(--surface-2);
     }
 
     thead th{
@@ -180,7 +188,7 @@
     }
 
     .empty-state{
-        color:#94a3b8;
+        color:var(--muted);
     }
 
     .staff-notice{
@@ -303,15 +311,45 @@
 
                             @elseif($status === 'approved')
 
-                                <span class="text-success small fw-semibold">Approved</span>
+                                <div class="d-flex align-items-center justify-content-center gap-2 flex-wrap">
+                                    <span class="text-success small fw-semibold">Approved</span>
+                                    @if(strtolower(Auth::user()->role) === 'owner')
+                                        <form action="{{ route('stock-transfers.destroy', $transfer->id) }}" method="POST" class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to delete this stock transfer record?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-link p-0 text-danger small fw-semibold">Delete</button>
+                                        </form>
+                                    @endif
+                                </div>
 
                             @elseif($status === 'received')
 
-                                <span class="text-cyan small fw-semibold">Received</span>
+                                <div class="d-flex align-items-center justify-content-center gap-2 flex-wrap">
+                                    <span class="text-cyan small fw-semibold">Received</span>
+                                    @if(strtolower(Auth::user()->role) === 'owner')
+                                        <form action="{{ route('stock-transfers.destroy', $transfer->id) }}" method="POST" class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to delete this stock transfer record?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-link p-0 text-danger small fw-semibold">Delete</button>
+                                        </form>
+                                    @endif
+                                </div>
 
                             @elseif($status === 'rejected')
 
-                                <span class="text-secondary small fst-italic fw-medium">Rejected</span>
+                                <div class="d-flex align-items-center justify-content-center gap-2 flex-wrap">
+                                    <span class="text-secondary small fst-italic fw-medium">Rejected</span>
+                                    @if(strtolower(Auth::user()->role) === 'owner')
+                                        <form action="{{ route('stock-transfers.destroy', $transfer->id) }}" method="POST" class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to delete this stock transfer record?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-link p-0 text-danger small fw-semibold">Delete</button>
+                                        </form>
+                                    @endif
+                                </div>
 
                             @else
                                 <span class="text-secondary small fst-italic fw-medium">Processed</span>

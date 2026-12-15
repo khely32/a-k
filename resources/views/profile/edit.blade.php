@@ -9,8 +9,8 @@
         font-weight: 800;
     }
     .profile-card {
-        background: #0F172A;
-        border: 1px solid #1E293B;
+        background: var(--surface);
+        border: 1px solid var(--border2);
         border-radius: 16px;
         box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
         overflow: hidden;
@@ -21,7 +21,7 @@
         font-size: 0.8rem;
     }
     .profile-card .form-control {
-        background: #1E293B;
+        background: var(--surface-2);
         border: 1px solid #475569;
         color: #FFFFFF;
         border-radius: 10px;
@@ -31,7 +31,7 @@
     }
     .profile-card .form-control:focus {
         border-color: #10B981;
-        background: #1E293B;
+        background: var(--surface-2);
         color: #FFFFFF;
         box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
     }
@@ -39,7 +39,7 @@
     .profile-card .form-control[disabled] {
         background: rgba(30, 41, 59, 0.5);
         border-color: rgba(51, 65, 85, 0.6);
-        color: #94A3B8;
+        color: var(--muted);
         cursor: not-allowed;
     }
     .profile-save {

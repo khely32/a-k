@@ -4,7 +4,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 /* ════ REPORTS PAGE — NEON DARK AESTHETIC ════ */
-:root {
+[data-theme="dark"] {
     --r-bg: #0D1117;
     --r-card: #161B22;
     --r-card2: #1C2128;
@@ -15,6 +15,19 @@
     --r-cyan: #00E5FF;
     --r-purple: #D500F9;
     --r-text: #FFFFFF;
+    --r-muted: #6B7280;
+}
+[data-theme="light"] {
+    --r-bg: #F3F6FB;
+    --r-card: #FFFFFF;
+    --r-card2: #F8FAFC;
+    --r-border: rgba(15,23,42,0.10);
+    --r-accent: #E11D48;
+    --r-green: #059669;
+    --r-yellow: #D97706;
+    --r-cyan: #0891B2;
+    --r-purple: #9333EA;
+    --r-text: #111827;
     --r-muted: #6B7280;
 }
 .rpt-header {
@@ -56,7 +69,7 @@
 }
 .rpt-header-actions .neon-btn:hover {
     background: var(--r-accent);
-    color: #fff;
+    color: var(--text);
     box-shadow: 0 0 14px rgba(255, 46, 85, 0.35);
 }
 
@@ -101,7 +114,7 @@
 }
 .rpt-filter select option {
     background: #111420;
-    color: #fff;
+    color: var(--text);
 }
 .rpt-filter input[type="date"]::-webkit-calendar-picker-indicator {
     filter: invert(1);
@@ -123,7 +136,7 @@
 }
 .rpt-filter .neon-btn:hover {
     background: var(--r-accent);
-    color: #fff;
+    color: var(--text);
     box-shadow: 0 0 12px rgba(255, 46, 85, 0.35);
 }
 .rpt-auto {
@@ -469,9 +482,9 @@
     width:52px;height:52px;border-radius:12px;
     background:rgba(100,116,139,0.12);
     display:flex;align-items:center;justify-content:center;
-    font-size:1.5rem;color:#94A3B8;flex-shrink:0;
+    font-size:1.5rem;color:var(--muted);flex-shrink:0;
 }
-.ba-restricted h6{margin:0;color:#94A3B8;font-size:0.85rem;font-weight:700}
+.ba-restricted h6{margin:0;color:var(--muted);font-size:0.85rem;font-weight:700}
 .ba-restricted p{margin:4px 0 0;color:#64748B;font-size:0.75rem}
 .ba-header{
     display:flex;justify-content:space-between;align-items:center;
@@ -522,7 +535,7 @@
 .ba-growth{font-weight:600;font-size:0.72rem}
 .ba-growth.pos{color:#10B981}
 .ba-growth.neg{color:#EF4444}
-.ba-delta{font-weight:600;font-size:0.72rem;color:#94A3B8}
+.ba-delta{font-weight:600;font-size:0.72rem;color:var(--muted)}
 
 /* Daily Income */
 .di-section{margin-bottom:24px}
@@ -563,7 +576,7 @@
 .di-live-item{display:flex;flex-direction:column;gap:2px;min-width:130px}
 .di-live-label{
     font-size:0.58rem;font-weight:700;text-transform:uppercase;
-    letter-spacing:0.06em;color:#94A3B8;
+    letter-spacing:0.06em;color:var(--muted);
     display:flex;align-items:center;gap:5px;
 }
 .di-live-label i{color:var(--r-green)}
@@ -571,7 +584,7 @@
 .di-live-val.di-txn{color:var(--r-text);font-weight:700}
 .di-live-stamp{
     margin-left:auto;display:flex;align-items:center;gap:7px;
-    font-size:0.62rem;color:#94A3B8;white-space:nowrap;
+    font-size:0.62rem;color:var(--muted);white-space:nowrap;
 }
 .di-live-dot{
     width:7px;height:7px;border-radius:50%;background:var(--r-green);

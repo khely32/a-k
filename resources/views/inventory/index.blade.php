@@ -39,7 +39,7 @@
         align-items: center;
         gap: 8px;
         background: linear-gradient(135deg, #059669, #047857);
-        color: #fff;
+        color: var(--text);
         font-weight: 700;
         font-size: 0.82rem;
         padding: 10px 20px;
@@ -50,7 +50,7 @@
         box-shadow: 0 2px 14px rgba(0, 230, 118, 0.25);
     }
     .inv-add-btn:hover {
-        color: #fff;
+        color: var(--text);
         transform: translateY(-1px);
         box-shadow: 0 4px 22px rgba(0, 230, 118, 0.45), 0 0 30px rgba(0, 230, 118, 0.15);
         background: linear-gradient(135deg, #10B981, #047857);
@@ -62,7 +62,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 10px;
-        background: rgba(30, 41, 59, 0.55);
+        background: var(--card);
         border: 1px solid rgba(0, 230, 118, 0.12);
         border-radius: 14px;
         padding: 12px 14px;
@@ -81,8 +81,8 @@
     }
     .inv-search,
     .inv-select {
-        background: #0D1117;
-        border: 1px solid #334155;
+        background: var(--bg);
+        border: 1px solid var(--border2);
         color: #E2E8F0;
         border-radius: 8px;
         font-size: 0.8rem;
@@ -93,17 +93,17 @@
     }
     .inv-search::-webkit-input-placeholder { color: #64748B; }
     .inv-select { padding: 8px 12px; width: auto; cursor: pointer; }
-    .inv-select option { background: #1E293B; color: #fff; }
+    .inv-select option { background: var(--surface-2); color: var(--input-text); }
     .inv-search:focus,
     .inv-select:focus {
         border-color: #10B981;
         box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-        background: #0D1117;
+        background: var(--bg);
     }
 
     .inv-card {
-        background: #0F172A;
-        border: 1px solid #1E293B;
+        background: var(--surface);
+        border: 1px solid var(--border2);
         border-radius: 18px;
         overflow-x: auto;
         overflow-y: hidden;
@@ -111,7 +111,7 @@
     }
     .inv-card::-webkit-scrollbar{height:8px;}
     .inv-card::-webkit-scrollbar-track{background:rgba(15,23,42,.6);border-radius:0 0 18px 18px;}
-    .inv-card::-webkit-scrollbar-thumb{background:#334155;border-radius:8px;border:2px solid #0F172A;}
+    .inv-card::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:8px;border:2px solid #0F172A;}
     .inv-card::-webkit-scrollbar-thumb:hover{background:#475569;}
     .inv-card .table {
         margin-bottom: 0;
@@ -168,8 +168,8 @@
         box-shadow: 0 0 10px rgba(34, 211, 238, 0.2);
         cursor: default;
     }
-    .inv-name { color: #fff; font-weight: 600; font-size: 0.85rem; }
-    .inv-muted { color: #94A3B8; }
+    .inv-name { color: var(--text); font-weight: 600; font-size: 0.85rem; }
+    .inv-muted { color: var(--muted); }
 
     .price-cell { text-align: right; font-weight: 700; color: #34D399; white-space: nowrap; }
 
@@ -215,7 +215,7 @@
 
     .inv-empty { text-align: center; padding: 48px 16px; }
     .inv-empty i { font-size: 3rem; color: #374151; }
-    .inv-empty h5 { color: #94A3B8; font-weight: 700; margin-top: 14px; }
+    .inv-empty h5 { color: var(--muted); font-weight: 700; margin-top: 14px; }
     .inv-empty p { color: #64748B; font-size: 0.82rem; }
 
     .detail-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
@@ -241,17 +241,17 @@
         gap: 12px;
         flex-wrap: wrap;
         padding: 14px 18px;
-        background: #0F172A;
-        border-top: 1px solid #1E293B;
+        background: var(--surface);
+        border-top: 1px solid var(--border2);
     }
-    .inv-page-info { color: #94A3B8; font-size: 0.78rem; }
+    .inv-page-info { color: var(--muted); font-size: 0.78rem; }
     .inv-page-info b { color: #E2E8F0; }
     .inv-page-controls { display: flex; align-items: center; gap: 10px; }
     .inv-page-num { color: #64748B; font-size: 0.75rem; font-weight: 600; }
     .inv-page-num b { color: #34D399; }
     .inv-page-btn {
-        background: #1E293B;
-        border: 1px solid #334155;
+        background: var(--surface-2);
+        border: 1px solid var(--border2);
         color: #E2E8F0;
         border-radius: 8px;
         font-size: 0.75rem;
@@ -263,7 +263,7 @@
         align-items: center;
         gap: 4px;
     }
-    .inv-page-btn:hover:not(:disabled) { background: #334155; color: #fff; border-color: #475569; }
+    .inv-page-btn:hover:not(:disabled) { background: var(--surface-3); color: var(--text); border-color: #475569; }
     .inv-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 </style>
 

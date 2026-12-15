@@ -2,29 +2,32 @@
 
 @section('content')
 <style>
-    :root{
+    .branches-shell{
         --cyan:#00e5ff;
         --purple:#9d4edd;
         --green:#00ff88;
         --pink:#ff007f;
-        --bg:#0a0b10;
         --card-bg:linear-gradient(135deg, rgba(20,24,33,0.85), rgba(10,11,16,0.95));
-        --text-muted:#8b9bb4;
+        --text-muted-local:#8b9bb4;
+    }
+    [data-theme="light"] .branches-shell{
+        --card-bg:linear-gradient(135deg, #ffffff, #f8fafc);
+        --text-muted-local:#6B7280;
     }
     .cyber-card{
         background:var(--card-bg);
         border-radius:16px;
-        border:1px solid rgba(255,255,255,0.06);
+        border:1px solid var(--border2);
         padding:28px 24px;
         height:100%;
         transition:all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-        box-shadow:0 12px 40px rgba(0,0,0,0.6);
+        box-shadow:0 12px 40px var(--shadow-color);
     }
     .cyber-card:hover{
         transform:translateY(-6px);
     }
     .branch-header{
-        background:linear-gradient(90deg, #111827, #1e293b);
+        background:var(--surface-2);
         border-bottom:1px solid rgba(0,229,255,0.2);
     }
     .branch-header th{
@@ -33,9 +36,11 @@
         letter-spacing:.08em;
         text-transform:uppercase;
     }
+    [data-theme="light"] .cyber-card,
+    [data-theme="light"] .cyber-card .text-muted{color:var(--text);}
 </style>
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-4 branches-shell">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1 class="h3 fw-bold mb-1" style="color:var(--cyan);text-shadow:0 0 8px var(--cyan);">

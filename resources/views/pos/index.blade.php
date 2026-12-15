@@ -14,10 +14,10 @@
         <h2 class="fw-bold mb-1">
             <i class="bi bi-cash-register me-2" style="color:var(--green);"></i>POS Transaction Desk
         </h2>
-        <p class="mb-0" style="font-size:0.9rem;color:#FFFFFF;">
-            <span style="color:#9CA3AF;">Cashier:</span> <span style="color:var(--accent);font-weight:700;">{{ \App\Support\DesignatedCashier::forBranchName(auth()->user()->branchDisplayName()) ?? auth()->user()->name }}</span>
-            <span style="color:#9CA3AF;">&nbsp;|&nbsp;</span>
-            <span style="color:#9CA3AF;">Branch:</span> <span style="color:var(--accent);font-weight:700;">{{ auth()->user()->branchDisplayName() }}</span>
+        <p class="mb-0" style="font-size:0.9rem;color:var(--text);">
+            <span style="color:var(--muted);">Cashier:</span> <span style="color:var(--accent);font-weight:700;">{{ \App\Support\DesignatedCashier::forBranchName(auth()->user()->branchDisplayName()) ?? auth()->user()->name }}</span>
+            <span style="color:var(--muted);">&nbsp;|&nbsp;</span>
+            <span style="color:var(--muted);">Branch:</span> <span style="color:var(--accent);font-weight:700;">{{ auth()->user()->branchDisplayName() }}</span>
         </p>
     </div>
 
@@ -200,7 +200,7 @@
         font-weight:800;
         letter-spacing:1px;
         text-transform:uppercase;
-        color:#fff;
+        color:var(--text);
     }
     .head-icon{
         width:38px;
@@ -230,7 +230,7 @@
     .cart-count{
         margin-left:auto;
         background:linear-gradient(135deg,#ef4444,#b91c1c);
-        color:#fff;
+        color:var(--text);
         font-size:.72rem;
         font-weight:800;
         padding:3px 10px;
@@ -255,7 +255,7 @@
     #pos-search{
         width:100%;
         background:#0b0d10;
-        color:#fff;
+        color:var(--text);
         border:1px solid rgba(0,242,254,.25);
         border-radius:14px;
         padding:13px 14px 13px 42px;
@@ -285,7 +285,7 @@
         box-shadow:0 0 0 3px rgba(0,242,254,.12);
     }
     .neo-select option{
-        background:#0f172a;
+        background:var(--surface);
         color:#f8fafc;
     }
     .payment-pill{
@@ -339,13 +339,13 @@
         justify-content:center;
         font-weight:900;
         font-size:1.3rem;
-        color:#fff;
+        color:var(--text);
         box-shadow:inset 0 -8px 16px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.3);
     }
     .p-info{ flex:1; min-width:0; }
     .p-name{
         font-weight:700;
-        color:#fff;
+        color:var(--text);
         font-size:.92rem;
         white-space:nowrap;
         overflow:hidden;
@@ -367,7 +367,7 @@
         border-radius:11px;
         border:none;
         background:linear-gradient(135deg,#22c55e,#15803d);
-        color:#fff;
+        color:var(--text);
         font-size:1.25rem;
         font-weight:900;
         line-height:1;
@@ -424,7 +424,7 @@
     .c-name{
         font-weight:700;
         font-size:.9rem;
-        color:#fff;
+        color:var(--text);
         white-space:nowrap;
         overflow:hidden;
         text-overflow:ellipsis;
@@ -450,7 +450,7 @@
         padding:0 2px;
         text-align:center;
         font-weight:700;
-        color:#fff;
+        color:var(--text);
         font-size:.85rem;
         background:rgba(0,242,254,.06);
         border:1px solid rgba(0,242,254,.25);
@@ -465,7 +465,7 @@
     .q-input::-webkit-outer-spin-button,
     .q-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
     .c-price{ text-align:right; font-size:.82rem; color:#aab6c4; white-space:nowrap; }
-    .c-sub{ text-align:right; font-weight:800; color:#fff; font-size:.85rem; white-space:nowrap; }
+    .c-sub{ text-align:right; font-weight:800; color:var(--text); font-size:.85rem; white-space:nowrap; }
     .c-x{
         width:26px;
         height:26px;
@@ -506,7 +506,7 @@
     .console-input{
         width:100%;
         background:#0b0d10;
-        color:#fff;
+        color:var(--text);
         border:1px solid rgba(255,255,255,.12);
         border-radius:13px;
         padding:11px 13px;
@@ -556,7 +556,7 @@
         font-size:.95rem;
         font-weight:800;
         letter-spacing:1px;
-        color:#fff;
+        color:var(--text);
         cursor:pointer;
         transition:transform .18s ease, box-shadow .18s ease, filter .18s ease;
         display:flex;
@@ -629,7 +629,7 @@
     }
     .rm-title{
         display:flex;align-items:center;gap:8px;
-        font-size:.85rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#fff;
+        font-size:.85rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text);
     }
     .rm-title i{ color:#00e676; font-size:1rem; }
     .rm-actions{ display:flex; gap:8px; flex-shrink:0; }
@@ -648,7 +648,7 @@
     .rm-new:hover{ background:rgba(0,242,254,.14); border-color:rgba(0,242,254,.5); color:#fff; }
     .rm-print{
         background:linear-gradient(135deg,#22c55e,#16a34a);
-        color:#fff;
+        color:var(--text);
         box-shadow:0 8px 20px rgba(34,197,94,.35);
     }
     .rm-print:hover{ transform:translateY(-1px); box-shadow:0 10px 26px rgba(34,197,94,.55); }

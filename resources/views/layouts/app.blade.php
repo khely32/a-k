@@ -104,6 +104,7 @@
     --shadow-color:rgba(15,23,42,.10);
 }
 *{box-sizing:border-box}
+.theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after{transition:none !important;}
 body{
     background:var(--bg);
     color:var(--text);
@@ -112,7 +113,6 @@ body{
     margin:0;
     display:flex;
     -webkit-font-smoothing:antialiased;
-    transition:background-color .2s ease,color .2s ease;
 }
 
 .sidebar{
@@ -252,6 +252,47 @@ body{
 .pagination .page-link:hover{background:var(--surface-2);color:var(--text);border-color:var(--border2)}
 .pagination .page-item.active .page-link{background:#059669;border-color:#059669;color:#fff}
 .pagination .page-item.disabled .page-link{background:var(--card);color:var(--muted);border-color:var(--border2)}
+
+/* Light-mode overrides for legacy hardcoded dark UI */
+[data-theme="light"] .table-dark{
+  --bs-table-color:#111827;
+  --bs-table-bg:#ffffff;
+  --bs-table-border-color:#e5e7eb;
+  --bs-table-striped-bg:#f8fafc;
+  --bs-table-striped-color:#111827;
+  --bs-table-hover-bg:#f3f4f6;
+  --bs-table-hover-color:#111827;
+  color:#111827;
+}
+[data-theme="light"] .table-dark th,
+[data-theme="light"] .table-dark td{color:#111827;border-color:#e5e7eb;}
+[data-theme="light"] .btn-close-white{filter:invert(1) grayscale(100%) brightness(0.3);}
+[data-theme="light"] .bg-dark{background-color:var(--surface-2)!important;color:var(--text)!important;}
+[data-theme="light"] .text-light{color:var(--text)!important;}
+/* common hardcoded dark inline backgrounds */
+[data-theme="light"] [style*="background:#0D1117"],
+[data-theme="light"] [style*="background: #0D1117"],
+[data-theme="light"] [style*="background:#0f172a"],
+[data-theme="light"] [style*="background: #0f172a"],
+[data-theme="light"] [style*="background:#111827"],
+[data-theme="light"] [style*="background: #111827"],
+[data-theme="light"] [style*="background:#1e293b"],
+[data-theme="light"] [style*="background: #1e293b"],
+[data-theme="light"] [style*="background:#1E293B"],
+[data-theme="light"] [style*="background: #1E293B"],
+[data-theme="light"] [style*="background:#131B26"],
+[data-theme="light"] [style*="background: #131B26"],
+[data-theme="light"] [style*="background:#0F172A"],
+[data-theme="light"] [style*="background: #0F172A"]{background-color:var(--card)!important;color:var(--text)!important;border-color:var(--border2)!important;}
+[data-theme="light"] [style*="background: rgba(30, 41, 59"],
+[data-theme="light"] [style*="background: rgba(15, 23, 42"],
+[data-theme="light"] [style*="background:rgba(30,41,59"],
+[data-theme="light"] [style*="background:rgba(15,23,42"]{background-color:var(--card)!important;color:var(--text)!important;border-color:var(--border2)!important;}
+[data-theme="light"] [style*="border: 1px solid #1E293B"],
+[data-theme="light"] [style*="border:1px solid #1E293B"]{border-color:var(--border2)!important;}
+/* inputs/selects with hardcoded dark bg inside themed pages */
+[data-theme="light"] select option{background:#fff;color:#111827;}
+[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator{filter:none;}
 
 @media print{
     .sidebar,.no-print{display:none!important}
@@ -466,13 +507,20 @@ body{
     var meta = document.getElementById('metaThemeColor');
 
     function applyTheme(theme, persist) {
-        document.documentElement.setAttribute('data-theme', theme);
+        var root = document.documentElement;
+        root.classList.add('theme-switching');
+        root.setAttribute('data-theme', theme);
         if (icon) icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
         if (btn) btn.setAttribute('title', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#0D1117' : '#F5F7FA');
         if (persist) {
             try { localStorage.setItem('ak-theme', theme); } catch (e) {}
         }
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                root.classList.remove('theme-switching');
+            });
+        });
     }
 
     applyTheme(document.documentElement.getAttribute('data-theme') || 'dark', false);

@@ -2,7 +2,7 @@
 @section('content')
 <style>
     .user-card {
-        background: rgba(30, 41, 59, 0.88);
+        background: var(--card);
         backdrop-filter: blur(14px);
         border: 1px solid rgba(0, 230, 118, 0.12);
         border-radius: 20px;
@@ -15,7 +15,7 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
         border-bottom: 1px solid rgba(0, 230, 118, 0.12);
-        background: linear-gradient(90deg, #111827, #1e293b);
+        background: var(--surface-2);
         font-weight: 700;
     }
     .branch-header-bar {
@@ -145,9 +145,9 @@
     .pw-reset-wrap { display: flex; flex-direction: column; gap: 4px; }
     .pw-input-row { display: flex; align-items: center; gap: 6px; }
     .pw-input {
-        background: #0D1117;
+        background: var(--bg);
         border: 1px solid #475569;
-        color: #fff;
+        color: var(--text);
         border-radius: 6px;
         padding: 5px 10px;
         font-size: 0.78rem;
@@ -208,16 +208,16 @@
     .btn-reset-pw:hover { background: rgba(0, 229, 255, 0.2); }
     .btn-save-pw { background: rgba(0, 230, 118, 0.12); color: #10B981; }
     .btn-save-pw:hover { background: rgba(0, 230, 118, 0.22); }
-    .btn-cancel-pw { background: rgba(100,116,139,0.15); color: #94A3B8; }
+    .btn-cancel-pw { background: rgba(100,116,139,0.15); color: var(--muted); }
     .btn-cancel-pw:hover { background: rgba(100,116,139,0.25); }
 
     .email-cell { display: flex; align-items: center; gap: 8px; }
-    .email-text { font-size: 0.82rem; color: #94A3B8; min-width: 100px; }
+    .email-text { font-size: 0.82rem; color: var(--muted); min-width: 100px; }
     .email-edit-wrap { display: flex; align-items: center; gap: 6px; }
     .email-edit-input {
-        background: #0D1117;
+        background: var(--bg);
         border: 1px solid var(--cyan);
-        color: #fff;
+        color: var(--text);
         border-radius: 6px;
         padding: 4px 10px;
         font-size: 0.78rem;
@@ -229,7 +229,7 @@
     .btn-edit-email:hover { background: rgba(0, 229, 255, 0.2); }
     .btn-save-email { background: rgba(0, 230, 118, 0.12); color: #10B981; border: none; border-radius: 5px; padding: 3px 7px; cursor: pointer; font-size: 0.75rem; transition: all 0.15s; }
     .btn-save-email:hover { background: rgba(0, 230, 118, 0.22); }
-    .btn-cancel-email { background: rgba(100,116,139,0.15); color: #94A3B8; border: none; border-radius: 5px; padding: 3px 7px; cursor: pointer; font-size: 0.75rem; transition: all 0.15s; }
+    .btn-cancel-email { background: rgba(100,116,139,0.15); color: var(--muted); border: none; border-radius: 5px; padding: 3px 7px; cursor: pointer; font-size: 0.75rem; transition: all 0.15s; }
     .btn-cancel-email:hover { background: rgba(100,116,139,0.25); }
 
     .pw-toast {
@@ -335,8 +335,8 @@
             <tbody>
                 @foreach($branchUsers as $user)
                 <tr id="row-{{ $user->id }}">
-                    <td class="px-4 py-3 fw-semibold" style="color:#fff;">{{ $user->name }}</td>
-                    <td class="px-4 py-3" style="color:#94A3B8;">
+                    <td class="px-4 py-3 fw-semibold" style="color:var(--text);">{{ $user->name }}</td>
+                    <td class="px-4 py-3" style="color:var(--muted);">
                         <div class="email-cell" id="email-display-{{ $user->id }}">
                             <span class="email-text" id="email-text-{{ $user->id }}">{{ $user->email }}</span>
                             @if($isOwner)
@@ -410,7 +410,7 @@
     @empty
     <div class="text-center py-5" style="color:#6B7280;">
         <i class="bi bi-people" style="font-size:3rem;opacity:0.3;"></i>
-        <h5 class="mt-3 fw-bold" style="color:#94A3B8;">No users found.</h5>
+        <h5 class="mt-3 fw-bold" style="color:var(--muted);">No users found.</h5>
     </div>
     @endforelse
 </div>

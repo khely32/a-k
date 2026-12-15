@@ -2,7 +2,7 @@
 
 @section('content')
 <style>
-    .ep-card{background:#111827;border:1px solid rgba(255,255,255,.06);border-radius:1rem;box-shadow:0 8px 32px rgba(0,0,0,.45);backdrop-filter:blur(12px);}
+    .ep-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:1rem;box-shadow:0 8px 32px rgba(0,0,0,.45);backdrop-filter:blur(12px);}
     .ep-label{display:block;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.45rem;}
     .ep-input{
         width:100%;background:#182232;border:1px solid rgba(255,255,255,.08);color:#e2e8f0;
@@ -27,11 +27,11 @@
         background:rgba(0,230,118,.1);color:#00E676;font-size:.75rem;flex-shrink:0;
     }
     .ep-btn-cancel{
-        padding:.6rem 1.4rem;font-size:.8rem;font-weight:600;color:#94a3b8;background:#1e293b;
+        padding:.6rem 1.4rem;font-size:.8rem;font-weight:600;color:var(--muted);background:var(--surface-2);
         border:1px solid rgba(255,255,255,.08);border-radius:.75rem;text-decoration:none;
         display:inline-flex;align-items:center;gap:.4rem;transition:all .2s ease;
     }
-    .ep-btn-cancel:hover{background:#334155;color:#e2e8f0;border-color:rgba(255,255,255,.15);text-decoration:none;}
+    .ep-btn-cancel:hover{background:var(--surface-3);color:#e2e8f0;border-color:rgba(255,255,255,.15);text-decoration:none;}
     .ep-btn-save{
         padding:.6rem 1.6rem;font-size:.8rem;font-weight:700;color:#0a0d12;background:#00E676;
         border:none;border-radius:.75rem;display:inline-flex;align-items:center;gap:.4rem;
@@ -41,7 +41,7 @@
     .ep-btn-save:hover{background:#00FF88;transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,230,118,.35);}
     .ep-divider{border:0;border-top:1px solid rgba(255,255,255,.05);margin:1.5rem 0;}
     .color-swatch-preview{
-        width:36px;height:36px;border-radius:.5rem;background:#1e293b;
+        width:36px;height:36px;border-radius:.5rem;background:var(--surface-2);
         border:2px solid rgba(255,255,255,.1);flex-shrink:0;transition:background .2s ease;
     }
 </style>
@@ -129,7 +129,7 @@
 
                 {{-- Brand --}}
                 <div class="col-md-6">
-                    <label class="ep-label" style="color:#94a3b8;">Brand <span style="color:#EF4444;">*</span></label>
+                    <label class="ep-label" style="color:var(--muted);">Brand <span style="color:#EF4444;">*</span></label>
                     <input type="text" name="brand" class="ep-input @error('brand') is-invalid @enderror"
                            value="{{ old('brand', $product->brand) }}" required
                            placeholder="e.g., Honda, Yamaha, Kawasaki">
@@ -137,7 +137,7 @@
 
                 {{-- Part Name --}}
                 <div class="col-md-6">
-                    <label class="ep-label" style="color:#94a3b8;">Part Name / Description <span style="color:#EF4444;">*</span></label>
+                    <label class="ep-label" style="color:var(--muted);">Part Name / Description <span style="color:#EF4444;">*</span></label>
                     <input type="text" name="name" class="ep-input @error('name') is-invalid @enderror"
                            value="{{ old('name', $product->name) }}" required
                            placeholder="e.g., Front Brake Pad Set">
@@ -145,7 +145,7 @@
 
                 {{-- Type --}}
                 <div class="col-md-6">
-                    <label class="ep-label" style="color:#94a3b8;">Type / Category <span style="color:#EF4444;">*</span></label>
+                    <label class="ep-label" style="color:var(--muted);">Type / Category <span style="color:#EF4444;">*</span></label>
                     <input type="text" name="type" id="type" class="ep-input @error('type') is-invalid @enderror"
                            value="{{ old('type', $product->type) }}" list="categoryList" required
                            placeholder="e.g., Brake, Engine, Electrical">
@@ -168,7 +168,7 @@
             <div class="row g-4 mb-4">
                 {{-- Size --}}
                 <div class="col-md-4">
-                    <label class="ep-label" style="color:#94a3b8;">Size</label>
+                    <label class="ep-label" style="color:var(--muted);">Size</label>
                     <input type="text" name="size" id="size" class="ep-input"
                            value="{{ old('size', $product->size) }}"
                            list="sizeList" autocomplete="off"
@@ -178,7 +178,7 @@
 
                 {{-- Price --}}
                 <div class="col-md-4">
-                    <label class="ep-label" style="color:#94a3b8;">Price (₱) <span style="color:#EF4444;">*</span></label>
+                    <label class="ep-label" style="color:var(--muted);">Price (₱) <span style="color:#EF4444;">*</span></label>
                     <div class="position-relative">
                         <span class="position-absolute top-50 start-0 translate-middle-y ms-3" style="color:#475569;font-weight:700;font-size:.85rem;">₱</span>
                         <input type="number" step="0.01" name="price" class="ep-input @error('price') is-invalid @enderror"
@@ -189,7 +189,7 @@
 
                 {{-- Quantity --}}
                 <div class="col-md-4">
-                    <label class="ep-label" style="color:#94a3b8;">Stock Quantity <span style="color:#EF4444;">*</span></label>
+                    <label class="ep-label" style="color:var(--muted);">Stock Quantity <span style="color:#EF4444;">*</span></label>
                     <input type="number" name="quantity" class="ep-input @error('quantity') is-invalid @enderror"
                            value="{{ old('quantity', $branchQuantity) }}" min="0" required
                            placeholder="0">
@@ -197,7 +197,7 @@
 
                 {{-- Color (available for all; used for spray paint) --}}
                 <div class="col-md-6">
-                    <label class="ep-label" style="color:#94a3b8;">
+                    <label class="ep-label" style="color:var(--muted);">
                         Color / Shade <span style="color:#64748b;">(Spray Paint)</span>
                     </label>
                     <div class="d-flex align-items-center gap-3">
@@ -221,7 +221,7 @@
 
             {{-- Description --}}
             <div class="mb-4">
-                <label class="ep-label" style="color:#94a3b8;">Description (Optional)</label>
+                <label class="ep-label" style="color:var(--muted);">Description (Optional)</label>
                 <textarea name="description" class="ep-input ep-textarea"
                           rows="3" placeholder="Additional notes or product description...">{{ old('description', $product->description) }}</textarea>
             </div>

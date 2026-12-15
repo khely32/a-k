@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
-    :root {
+    [data-theme="dark"] {
         --bg-cyber: #0a0b10;
         --neon-cyan: #00f2fe;
         --neon-pink: #ff007f;
@@ -15,9 +15,16 @@
         --text-muted: #8b9bb4;
         --card-bg: linear-gradient(135deg, rgba(20, 24, 33, 0.85), rgba(10, 11, 16, 0.95));
     }
-
-    body {
-        background-color: var(--bg-cyber) !important;
+    [data-theme="light"] {
+        --bg-cyber: #F3F6FB;
+        --neon-cyan: #0891B2;
+        --neon-pink: #DB2777;
+        --neon-purple: #9333EA;
+        --neon-green: #059669;
+        --neon-orange: #D97706;
+        --neon-red: #DC2626;
+        --text-muted: #6B7280;
+        --card-bg: linear-gradient(135deg, #ffffff, #f8fafc);
     }
 
     .header-wrapper {
@@ -79,7 +86,7 @@
     .branch-name {
         font-size: 1.4rem;
         font-weight: 800;
-        color: #fff;
+        color: var(--text);
         text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
     }
 
@@ -203,9 +210,9 @@
     }
 
     .filter-bar input {
-        background: rgba(15, 23, 42, 0.8);
+        background: var(--input-bg);
         border: 1px solid rgba(0, 242, 254, 0.2);
-        color: white;
+        color: var(--text);
         padding: 10px 20px;
         border-radius: 12px;
         min-width: 260px;
@@ -219,9 +226,9 @@
     }
 
     .filter-bar select {
-        background: rgba(15, 23, 42, 0.8);
+        background: var(--input-bg);
         border: 1px solid rgba(0, 242, 254, 0.2);
-        color: white;
+        color: var(--text);
         padding: 10px 20px;
         border-radius: 12px;
         font-size: 0.9rem;
@@ -234,8 +241,8 @@
     }
 
     .filter-bar select option {
-        background: #0f172a;
-        color: white;
+        background: var(--surface);
+        color: var(--text);
     }
 </style>
 
@@ -245,10 +252,10 @@
             <span class="live-dot"></span>
             LIVE MONITORING
         </div>
-        <h1 style="font-size: 2rem; font-weight: 900; color: white; margin-top: 12px; letter-spacing: 2px;">
+        <h1 style="font-size: 2rem; font-weight: 900; color: var(--text); margin-top: 12px; letter-spacing: 2px;">
             Real-Time Branch Stock Monitor
         </h1>
-        <p style="color: var(--text-muted);">
+        <p style="color: var(--muted);">
             <i class="fas fa-store"></i> {{ $branches->count() }} Branches &middot;
                 <i class="fas fa-boxes"></i> <span id="total-items-count">{{ $totalProducts }}</span> Products
         </p>

@@ -134,6 +134,7 @@
         [data-theme="light"] .login-links a,[data-theme="light"] a{color:#dc2626}
         [data-theme="light"] .auth-theme-toggle{background:rgba(255,255,255,.9);color:#111827;border-color:rgba(15,23,42,.12)}
         [data-theme="light"] .preloader{background:#F3F6FB}
+            .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after{transition:none !important;}
     </style>
 </head>
 <body>
@@ -334,10 +335,13 @@
             var btn = document.getElementById('authThemeToggle');
             var icon = document.getElementById('authThemeIcon');
             function applyTheme(theme, persist) {
-                document.documentElement.setAttribute('data-theme', theme);
+                var root = document.documentElement;
+                root.classList.add('theme-switching');
+                root.setAttribute('data-theme', theme);
                 if (icon) icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
                 if (btn) btn.setAttribute('title', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
                 if (persist) { try { localStorage.setItem('ak-theme', theme); } catch (e) {} }
+                requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('theme-switching'); }); });
             }
             applyTheme(document.documentElement.getAttribute('data-theme') || 'dark', false);
             if (btn) btn.addEventListener('click', function () {
