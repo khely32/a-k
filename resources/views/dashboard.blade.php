@@ -18,8 +18,8 @@
 
 /* Card */
 .dc{background:var(--card);border:1px solid var(--border2);border-radius:14px;overflow:hidden}
-.dc-head{padding:12px 18px;border-bottom:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center}
-.dc-head h5{margin:0;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text)}
+.dc-head{padding:12px 18px;border-bottom:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dc-head h5{margin:0;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text);min-width:0}
 .dc-head a{font-size:0.7rem;color:var(--cyan);text-decoration:none;font-weight:600}
 .dc-head a:hover{text-decoration:underline;color:var(--cyan)}
 .dc-body{padding:16px 18px}
@@ -99,7 +99,7 @@
 .ss-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
 
 /* Transactions */
-.tx{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border2)}
+.tx{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border2);min-width:0}
 .tx:last-child{border-bottom:none}
 .tx-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0}
 .tx-icon.sale{background:rgba(0,230,118,.1);color:var(--green)}
@@ -240,7 +240,6 @@
         </div>
     </div>
 </div>
-</div>
 
 <!-- BRANCH DASHBOARDS -->
 <div class="row g-3 mb16">
@@ -256,33 +255,45 @@
                 <div class="row g-3">
                     @foreach($branchSummary as $br)
                         <div class="{{ $isOwner ? 'col-xl-3 col-md-6' : 'col-xl-4 col-md-6' }}">
-                            <div class="br {{ $br->id == $user->branch_id ? 'active-br' : '' }}" style="text-align:left;min-height:{{ $isOwner ? '190px' : 'auto' }}">
-                                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px;">
-                                    <div>
-                                        <div class="br-name" style="margin-bottom:2px">{{ optional($br)->isMainBranch() ? 'Main Branch' : ($br->branch_name ?? 'Branch') }}</div>
-                                        <div style="font-size:0.65rem;color:var(--muted);font-weight:600">{{ $br->location ?? 'No location set' }}</div>
+                            <div class="br {{ $br->id == $user->branch_id ? 'active-br' : '' }}" style="text-align:left;min-height:{{ $isOwner ? '200px' : 'auto' }};min-width:0;display:flex;flex-direction:column;gap:10px;">
+                                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0;">
+                                    <div style="min-width:0;flex:1;">
+                                        <div class="br-name" style="margin-bottom:2px;white-space:normal;overflow-wrap:anywhere;line-height:1.25">{{ optional($br)->isMainBranch() ? 'Main Branch' : ($br->branch_name ?? 'Branch') }}</div>
+                                        <div style="font-size:0.65rem;color:var(--muted);font-weight:600;white-space:normal;overflow-wrap:anywhere;line-height:1.35">{{ $br->location ?? 'No location set' }}</div>
                                     </div>
                                     @if($br->id == $user->branch_id)
-                                        <span style="font-size:0.58rem;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(0,229,255,.12);color:var(--cyan);white-space:nowrap">YOUR BRANCH</span>
+                                        <span style="font-size:0.56rem;font-weight:800;padding:4px 8px;border-radius:999px;background:rgba(0,229,255,.12);color:var(--cyan);white-space:nowrap;flex-shrink:0;align-self:flex-start">YOUR BRANCH</span>
                                     @endif
                                 </div>
 
-                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-                                    <div style="background:var(--surface-2);border:1px solid var(--border2);border-radius:10px;padding:10px 10px;">
-                                        <div style="font-size:0.58rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Today's Revenue</div>
-                                        <div style="font-size:1.05rem;font-weight:800;color:var(--green);line-height:1.1">?{{ number_format($br->daily_revenue ?? 0, 2) }}</div>
+                                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+                                    <div style="background:var(--surface-2);border:1px solid var(--border2);border-radius:10px;padding:10px 10px;min-width:0;">
+                                        <div style="font-size:0.56rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.45px;margin-bottom:4px;line-height:1.3">Today's Revenue</div>
+                                        <div style="font-size:clamp(0.92rem,1.1vw,1.05rem);font-weight:800;color:var(--green);line-height:1.2;white-space:nowrap;">?{{ number_format($br->daily_revenue ?? 0, 2) }}</div>
                                     </div>
-                                    <div style="background:var(--surface-2);border:1px solid var(--border2);border-radius:10px;padding:10px 10px;">
-                                        <div style="font-size:0.58rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Total Revenue</div>
-                                        <div style="font-size:1.05rem;font-weight:800;color:var(--cyan);line-height:1.1">?{{ number_format($br->total_revenue ?? 0, 2) }}</div>
+                                    <div style="background:var(--surface-2);border:1px solid var(--border2);border-radius:10px;padding:10px 10px;min-width:0;">
+                                        <div style="font-size:0.56rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.45px;margin-bottom:4px;line-height:1.3">Total Revenue</div>
+                                        <div style="font-size:clamp(0.92rem,1.1vw,1.05rem);font-weight:800;color:var(--cyan);line-height:1.2;white-space:nowrap;">?{{ number_format($br->total_revenue ?? 0, 2) }}</div>
                                     </div>
                                 </div>
 
-                                <div class="br-stats" style="justify-content:space-between;gap:8px">
-                                    <div><div class="br-stat-val" style="color:var(--text);font-size:0.95rem">{{ $br->product_count }}</div><div class="br-stat-lbl">Products</div></div>
-                                    <div><div class="br-stat-val" style="color:var(--green);font-size:0.95rem">{{ number_format($br->total_qty) }}</div><div class="br-stat-lbl">Inventory</div></div>
-                                    <div><div class="br-stat-val" style="color:var(--yellow);font-size:0.95rem">{{ $br->low_stock ?? 0 }}</div><div class="br-stat-lbl">Low</div></div>
-                                    <div><div class="br-stat-val" style="color:var(--accent);font-size:0.95rem">{{ $br->out_of_stock ?? 0 }}</div><div class="br-stat-lbl">Out</div></div>
+                                <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:auto;padding-top:2px;">
+                                    <div style="min-width:0;text-align:center;">
+                                        <div class="br-stat-val" style="color:var(--text);font-size:0.95rem;line-height:1">{{ $br->product_count }}</div>
+                                        <div class="br-stat-lbl" style="margin-top:4px;line-height:1.2">Products</div>
+                                    </div>
+                                    <div style="min-width:0;text-align:center;">
+                                        <div class="br-stat-val" style="color:var(--green);font-size:0.95rem;line-height:1">{{ number_format($br->total_qty) }}</div>
+                                        <div class="br-stat-lbl" style="margin-top:4px;line-height:1.2">Inventory</div>
+                                    </div>
+                                    <div style="min-width:0;text-align:center;">
+                                        <div class="br-stat-val" style="color:var(--yellow);font-size:0.95rem;line-height:1">{{ $br->low_stock ?? 0 }}</div>
+                                        <div class="br-stat-lbl" style="margin-top:4px;line-height:1.2">Low</div>
+                                    </div>
+                                    <div style="min-width:0;text-align:center;">
+                                        <div class="br-stat-val" style="color:var(--accent);font-size:0.95rem;line-height:1">{{ $br->out_of_stock ?? 0 }}</div>
+                                        <div class="br-stat-lbl" style="margin-top:4px;line-height:1.2">Out</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -296,9 +307,174 @@
 
 
 
-<!-- ═══ TOP PRODUCTS + STOCK STATUS + TRANSACTIONS ═══ -->
+
+@if($isOwner)
+<!-- BRANCH PERFORMANCE & INVENTORY SNAPSHOT -->
 <div class="row g-3 mb16">
-    @if(!$isOwner)
+    <div class="col-12">
+        <div class="dc">
+            <div class="dc-head">
+                <h5>Branch Performance &amp; Inventory Snapshot</h5>
+                <span style="font-size:0.68rem;color:var(--muted);font-weight:600">Compare revenue and stock health across all branches</span>
+            </div>
+            <div class="dc-body" style="padding:0;">
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle" style="min-width:760px;">
+                        <thead>
+                            <tr>
+                                <th style="font-size:0.67rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:12px 16px;border-bottom:1px solid var(--border2);">Branch</th>
+                                <th style="font-size:0.67rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:12px 16px;border-bottom:1px solid var(--border2);text-align:right;">Today's Revenue</th>
+                                <th style="font-size:0.67rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:12px 16px;border-bottom:1px solid var(--border2);text-align:right;">Total Revenue</th>
+                                <th style="font-size:0.67rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:12px 16px;border-bottom:1px solid var(--border2);text-align:right;">Stock Count</th>
+                                <th style="font-size:0.67rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:12px 16px;border-bottom:1px solid var(--border2);">Stock Health</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($branchSummary as $br)
+                                @php
+                                    $totalTracked = (int) $br->product_count;
+                                    $healthy = max($totalTracked - (int)$br->low_stock - (int)$br->out_of_stock, 0);
+                                    $healthPct = $totalTracked > 0 ? round(($healthy / $totalTracked) * 100) : 100;
+                                    $healthColor = $healthPct >= 80 ? 'var(--green)' : ($healthPct >= 50 ? 'var(--yellow)' : 'var(--accent)');
+                                    $healthLabel = $healthPct >= 80 ? 'Healthy' : ($healthPct >= 50 ? 'Needs attention' : 'Critical');
+                                @endphp
+                                <tr>
+                                    <td style="padding:12px 16px;border-bottom:1px solid var(--border2);min-width:180px;">
+                                        <div style="font-weight:700;color:var(--text);font-size:0.82rem;line-height:1.25">{{ optional($br)->isMainBranch() ? 'Main Branch' : ($br->branch_name ?? 'Branch') }}</div>
+                                        <div style="font-size:0.66rem;color:var(--muted);margin-top:2px;line-height:1.3">{{ $br->location ?? 'No location set' }}</div>
+                                    </td>
+                                    <td style="padding:12px 16px;border-bottom:1px solid var(--border2);text-align:right;font-weight:700;color:var(--green);white-space:nowrap;">?{{ number_format($br->daily_revenue ?? 0, 2) }}</td>
+                                    <td style="padding:12px 16px;border-bottom:1px solid var(--border2);text-align:right;font-weight:700;color:var(--cyan);white-space:nowrap;">?{{ number_format($br->total_revenue ?? 0, 2) }}</td>
+                                    <td style="padding:12px 16px;border-bottom:1px solid var(--border2);text-align:right;font-weight:700;color:var(--text);white-space:nowrap;">{{ number_format($br->total_qty ?? 0) }}</td>
+                                    <td style="padding:12px 16px;border-bottom:1px solid var(--border2);min-width:220px;">
+                                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px;">
+                                            <span style="font-size:0.72rem;font-weight:700;color:{{ $healthColor }};">{{ $healthLabel }} ({{ $healthPct }}%)</span>
+                                            <span style="font-size:0.66rem;color:var(--muted);white-space:nowrap;">{{ $br->low_stock }} low / {{ $br->out_of_stock }} out</span>
+                                        </div>
+                                        <div style="height:7px;background:var(--surface-2);border-radius:999px;overflow:hidden;border:1px solid var(--border2);">
+                                            <div style="height:100%;width:{{ $healthPct }}%;background:{{ $healthColor }};border-radius:999px;"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+<!-- BOTTOM SECTION -->
+<div class="row g-3 mb16">
+    @if($isOwner)
+    <!-- Recent Transactions -->
+    <div class="col-xl-7">
+        <div class="dc" style="height:100%">
+            <div class="dc-head">
+                <h5>Recent Transactions</h5>
+                <a href="{{ route('reports.transaction-history') }}">View All</a>
+            </div>
+            <div class="dc-body" style="padding:6px 18px;max-height:340px;overflow-y:auto;">
+                @forelse($recentSales as $sale)
+                    @php
+                        $isPaid = $sale->status === 'completed' || $sale->total_amount > 0;
+                        $saleItems = $sale->items ?? collect();
+                        $itemCount = $saleItems->sum('quantity');
+                        $firstItem = $saleItems->first();
+                        $itemLabel = $firstItem?->product?->name ?? 'Sale items';
+                        if ($saleItems->count() > 1) { $itemLabel .= ' +' . ($saleItems->count() - 1) . ' more'; }
+                    @endphp
+                    <div class="tx">
+                        <div class="tx-icon {{ $isPaid ? 'sale' : 'pending' }}">
+                            <i class="bi {{ $isPaid ? 'bi-cart-check' : 'bi-hourglass-split' }}"></i>
+                        </div>
+                        <div class="tx-info" style="min-width:0;">
+                            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                                <div class="tx-id" style="white-space:nowrap;">INV-{{ str_pad($sale->id, 5, '0', STR_PAD_LEFT) }}</div>
+                                <div style="font-size:0.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $itemLabel }}</div>
+                            </div>
+                            <div class="tx-meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $sale->created_at->format('d M Y') }} &bull; {{ $sale->created_at->format('h:i A') }}@if($sale->user) &bull; {{ $sale->user->name }}@endif</div>
+                        </div>
+                        <div style="text-align:right;flex-shrink:0;margin-left:8px;">
+                            <div class="tx-amt" style="white-space:nowrap;">?{{ number_format($sale->total_amount ?? 0, 2) }}</div>
+                            <div style="font-size:0.62rem;color:var(--muted);margin-top:2px;">{{ $itemCount }} item{{ $itemCount == 1 ? '' : 's' }}</div>
+                        </div>
+                        <div class="tx-status {{ $isPaid ? 'paid' : 'pending' }}" style="flex-shrink:0;margin-left:8px;">{{ $isPaid ? 'Paid' : 'Pending' }}</div>
+                    </div>
+                @empty
+                    <div style="text-align:center;padding:28px;color:var(--muted);font-size:0.78rem">No recent transactions</div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+
+    <!-- Actionable Restock & Transfers Panel -->
+    <div class="col-xl-5">
+        <div class="dc" style="height:100%">
+            <div class="dc-head">
+                <h5>Actionable Restock &amp; Transfers</h5>
+                <a href="{{ route('transfers.index') }}">Manage Transfers</a>
+            </div>
+            <div class="dc-body" style="padding:14px 18px;display:flex;flex-direction:column;gap:14px;">
+                <div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                        <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Pending Stock Transfers</div>
+                        <span style="font-size:0.65rem;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(213,0,249,.12);color:var(--purple);">{{ $stats['total_transfers'] }} pending</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                        @forelse($pendingTransfers as $transfer)
+                            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:var(--surface-2);min-width:0;">
+                                <div style="min-width:0;flex:1;">
+                                    <div style="font-size:0.76rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $transfer->product->name ?? 'Product' }}</div>
+                                    <div style="font-size:0.65rem;color:var(--muted);margin-top:3px;line-height:1.35;overflow-wrap:anywhere;">
+                                        {{ optional($transfer->fromBranch)->isMainBranch() ? 'Main Branch' : ($transfer->fromBranch->branch_name ?? 'From branch') }}
+                                        <span style="color:var(--muted);">&rarr;</span>
+                                        {{ optional($transfer->toBranch)->isMainBranch() ? 'Main Branch' : ($transfer->toBranch->branch_name ?? 'To branch') }}
+                                    </div>
+                                </div>
+                                <div style="text-align:right;flex-shrink:0;">
+                                    <div style="font-size:0.76rem;font-weight:800;color:var(--purple);white-space:nowrap;">Qty {{ number_format($transfer->quantity) }}</div>
+                                    <div style="font-size:0.62rem;color:var(--muted);margin-top:3px;">{{ $transfer->created_at?->format('d M') }}</div>
+                                </div>
+                            </div>
+                        @empty
+                            <div style="padding:12px;border:1px dashed var(--border2);border-radius:10px;color:var(--muted);font-size:0.74rem;text-align:center;">No pending transfers. Stock movement is clear.</div>
+                        @endforelse
+                    </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border2);padding-top:12px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                        <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">Low / Out-of-Stock Alerts</div>
+                        <span style="font-size:0.65rem;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,46,85,.10);color:var(--accent);">{{ $stats['low_stock'] + $stats['out_of_stock'] }} items</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px;max-height:210px;overflow-y:auto;padding-right:2px;">
+                        @forelse($criticalStocks as $item)
+                            @php
+                                $qty = (int) ($item->quantity ?? 0);
+                                $isOut = $qty <= 0;
+                                $branchName = optional($item->branch)->isMainBranch() ? 'Main Branch' : ($item->branch->branch_name ?? 'Branch');
+                            @endphp
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border2);min-width:0;">
+                                <div style="min-width:0;flex:1;">
+                                    <div style="font-size:0.76rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $item->product->name ?? 'Product' }}</div>
+                                    <div style="font-size:0.64rem;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $branchName }}</div>
+                                </div>
+                                <span style="flex-shrink:0;font-size:0.6rem;font-weight:800;padding:4px 8px;border-radius:999px;letter-spacing:.3px;{{ $isOut ? 'background:rgba(255,46,85,.12);color:var(--accent);' : 'background:rgba(255,193,7,.14);color:var(--yellow);' }}">
+                                    {{ $isOut ? 'OUT OF STOCK' : 'LOW: ' . $qty }}
+                                </span>
+                            </div>
+                        @empty
+                            <div style="padding:12px;border:1px dashed var(--border2);border-radius:10px;color:var(--muted);font-size:0.74rem;text-align:center;">No low-stock or out-of-stock alerts.</div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @else
     <!-- Insights: Top Products -->
     <div class="col-xl-5">
         <div class="dc" style="height:100%">
@@ -321,7 +497,7 @@
                             <div class="tp-bar-track"><div class="tp-bar" style="width:{{ $pct }}%;background:var(--accent)"></div></div>
                         </div>
                         <div class="tp-qty">{{ number_format($qty) }}</div>
-                        <div class="tp-val">₱{{ number_format($value, 2) }}</div>
+                        <div class="tp-val">?{{ number_format($value, 2) }}</div>
                     </div>
                 @empty
                     <div style="text-align:center;padding:24px;color:var(--muted);font-size:0.8rem">No inventory data found</div>
@@ -351,9 +527,8 @@
             </div>
         </div>
     </div>
-    @endif
     <!-- Recent Transactions -->
-    <div class="{{ $isOwner ? 'col-12' : 'col-xl-4' }}">
+    <div class="col-xl-4">
         <div class="dc" style="height:100%">
             <div class="dc-head"><h5>Recent Transactions</h5><a href="{{ route('reports.transaction-history') }}">View All</a></div>
             <div class="dc-body" style="padding:6px 18px;max-height:260px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,46,85,.06) transparent">
@@ -375,6 +550,7 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 
 <script>

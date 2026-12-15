@@ -75,6 +75,29 @@ class DashboardController extends Controller
             return $branch;
         });
 
+        $pendingTransfersQuery = StockTransfer::with(['fromBranch', 'toBranch', 'product'])
+            ->where('status', 'pending')
+            ->latest();
+        if ($statsScope) {
+            $pendingTransfersQuery->where('from_branch_id', $statsScope);
+        }
+        $pendingTransfers = $pendingTransfersQuery->take(5)->get();
+
+        $criticalStocksQuery = Inventory::with(['product', 'branch'])
+            ->where(function ($q) {
+                $q->where('quantity', 0)
+                  ->orWhere(function ($q2) {
+                      $q2->where('quantity', '>', 0)->where('quantity', '<=', 5);
+                  });
+            })
+            ->orderByRaw('CASE WHEN quantity = 0 THEN 0 ELSE 1 END')
+            ->orderBy('quantity')
+            ->orderByDesc('updated_at');
+        if ($statsScope) {
+            $criticalStocksQuery->where('inventories.branch_id', $statsScope);
+        }
+        $criticalStocks = $criticalStocksQuery->take(6)->get();
+
         $stats = [
             'total_sales'          => $totalSales,
             'total_revenue_all_time' => $totalRevenueAllTime,
@@ -87,6 +110,6 @@ class DashboardController extends Controller
             'inventory_value'      => $inventoryValue,
         ];
 
-        return view('dashboard', compact('user', 'stats', 'topProducts', 'recentSales', 'branchSummary', 'isOwner'));
+        return view('dashboard', compact('user', 'stats', 'topProducts', 'recentSales', 'branchSummary', 'isOwner', 'pendingTransfers', 'criticalStocks'));
     }
 }
