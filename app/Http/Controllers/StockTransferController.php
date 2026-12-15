@@ -198,6 +198,7 @@ if (strtolower($user->role) === 'owner') {
             $stockTransfer->update([
                 'status'      => 'approved',
                 'approved_at' => now(),
+                'declined_at' => null,
                 'approved_by' => auth()->id(),
             ]);
         });
@@ -215,6 +216,8 @@ if (strtolower($user->role) === 'owner') {
 
         $transfer->update([
             'status'      => 'rejected',
+            'declined_at' => now(),
+            'approved_at' => null,
             'approved_by' => auth()->id(),
         ]);
 

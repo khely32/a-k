@@ -75,6 +75,14 @@
         text-align:right;
     }
     .hist-empty{ color:var(--muted); }
+    [data-theme="light"] .hist-card{background:#fff;}
+    [data-theme="light"] .hist-card-header{color:var(--text);background:var(--surface-2);}
+    [data-theme="light"] .hist-table{color:var(--text);}
+    [data-theme="light"] .hist-table thead{background:var(--surface-2);}
+    [data-theme="light"] .hist-table tbody td{color:var(--text);border-bottom-color:var(--border2);}
+    [data-theme="light"] .hist-table .hist-product{color:var(--text);}
+    [data-theme="light"] .hist-staff-notice{color:#0f766e;background:rgba(8,145,178,.08);}
+    [data-theme="light"] .hist-owner-notice{color:#166534;background:rgba(22,163,74,.08);}
 </style>
 <div class="container-fluid py-4">
 
@@ -115,25 +123,51 @@
                 <table class="hist-table align-middle">
                     <thead>
                         <tr>
-                            <th>Date</th>
+                            <th>Date Requested</th>
                             <th>Product</th>
                             <th>From Branch</th>
                             <th>To Branch</th>
-                            <th class="text-right">Quantity</th>
+                            <th class="text-right">Qty</th>
+                            <th>Status</th>
+                            <th>Processed At</th>
                         </tr>
                     </thead>
                     <tbody>
                     @forelse($transfers as $transfer)
+                        @php $status = strtolower($transfer->status ?? 'pending'); @endphp
                         <tr>
-                            <td class="hist-date">{{ $transfer->created_at->format('M d, Y h:i A') }}</td>
+                            <td class="hist-date">
+                                <div>{{ $transfer->created_at?->format('M d, Y') ?? 'N/A' }}</div>
+                                <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">{{ $transfer->created_at?->format('h:i A') ?? '' }}</div>
+                            </td>
                             <td class="hist-product">{{ $transfer->product->name ?? 'N/A' }}</td>
-                            <td>{{ $transfer->fromBranch->name ?? 'N/A' }}</td>
-                            <td>{{ $transfer->toBranch->name ?? 'N/A' }}</td>
+                            <td>{{ $transfer->fromBranch->name ?? $transfer->fromBranch->branch_name ?? 'N/A' }}</td>
+                            <td>{{ $transfer->toBranch->name ?? $transfer->toBranch->branch_name ?? 'N/A' }}</td>
                             <td class="hist-qty">{{ $transfer->quantity }}</td>
+                            <td>
+                                <span style="display:inline-block;padding:5px 10px;border-radius:999px;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+                                    @if($status === 'approved' || $status === 'received') color:var(--green);border:1px solid rgba(0,255,136,.35);background:rgba(0,255,136,.08);
+                                    @elseif($status === 'rejected') color:#ff6b81;border:1px solid rgba(255,77,109,.35);background:rgba(255,77,109,.08);
+                                    @else color:#ffcf5c;border:1px solid rgba(255,179,0,.35);background:rgba(255,179,0,.08);
+                                    @endif">
+                                    {{ ucfirst($status) }}
+                                </span>
+                            </td>
+                            <td>
+                                @if($status === 'approved' || $status === 'received')
+                                    <div style="font-weight:600;color:var(--green);">{{ $transfer->approved_at?->format('M d, Y') ?? '?' }}</div>
+                                    <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">{{ $transfer->approved_at?->format('h:i A') ?? 'Time not recorded' }}</div>
+                                @elseif($status === 'rejected')
+                                    <div style="font-weight:600;color:#ff6b81;">{{ $transfer->declined_at?->format('M d, Y') ?? '?' }}</div>
+                                    <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">{{ $transfer->declined_at?->format('h:i A') ?? 'Time not recorded' }}</div>
+                                @else
+                                    <span style="color:var(--muted);font-size:0.8rem;">Pending review</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center py-4 hist-empty">
+                            <td colspan="7" class="text-center py-4 hist-empty">
                                 No transfer history found
                             </td>
                         </tr>

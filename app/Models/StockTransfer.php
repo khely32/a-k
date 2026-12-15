@@ -16,7 +16,14 @@ class StockTransfer extends Model
         'product_id',
         'quantity',
         'status',
-        'approved_by'
+        'approved_by',
+        'approved_at',
+        'declined_at',
+    ];
+
+    protected $casts = [
+        'approved_at' => 'datetime',
+        'declined_at' => 'datetime',
     ];
 
     // Relationship: Branch sending the stock

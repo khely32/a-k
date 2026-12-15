@@ -258,7 +258,8 @@
                         <th>Product</th>
                         <th>Quantity</th>
                         <th>Status</th>
-                        <th>Date</th>
+                        <th>Date Requested</th>
+                        <th>Processed At</th>
                         <th class="text-center">Actions</th>
                     </tr>
                 </thead>
@@ -285,7 +286,23 @@
                                 {{ ucfirst(strtolower($transfer->status)) }}
                             </span>
                         </td>
-                        <td>{{ $transfer->created_at->format('M d, Y') }}</td>
+                        <td>
+                            <div style="font-weight:600;color:var(--text);">{{ $transfer->created_at?->format('M d, Y') ?? 'N/A' }}</div>
+                            <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">{{ $transfer->created_at?->format('h:i A') ?? '' }}</div>
+                        </td>
+                        <td>
+                            @if($status === 'approved' || $status === 'received')
+                                <div style="font-weight:600;color:var(--green);">{{ $transfer->approved_at?->format('M d, Y') ?? '?' }}</div>
+                                <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">{{ $transfer->approved_at?->format('h:i A') ?? 'Time not recorded' }}</div>
+                                <div style="font-size:0.66rem;color:var(--green);margin-top:3px;font-weight:700;">Approved</div>
+                            @elseif($status === 'rejected')
+                                <div style="font-weight:600;color:var(--red);">{{ $transfer->declined_at?->format('M d, Y') ?? '?' }}</div>
+                                <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">{{ $transfer->declined_at?->format('h:i A') ?? 'Time not recorded' }}</div>
+                                <div style="font-size:0.66rem;color:var(--red);margin-top:3px;font-weight:700;">Declined</div>
+                            @else
+                                <span style="color:var(--muted);font-size:0.8rem;">Pending review</span>
+                            @endif
+                        </td>
                         <td class="text-center">
                             @if($status === 'pending')
 
@@ -358,7 +375,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="text-center text-secondary py-5">
+                        <td colspan="9" class="text-center text-secondary py-5">
                             No transfer requests found.
                         </td>
                     </tr>
