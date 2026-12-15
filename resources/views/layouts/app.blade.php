@@ -247,6 +247,11 @@ body{
 .list-group-item{background:var(--card);color:var(--text);border-color:var(--border2)}
 .bg-white{background-color:var(--card)!important}
 .text-dark{color:var(--text)!important}
+.pagination{margin-bottom:0}
+.pagination .page-link{background:var(--card);color:var(--text);border-color:var(--border2)}
+.pagination .page-link:hover{background:var(--surface-2);color:var(--text);border-color:var(--border2)}
+.pagination .page-item.active .page-link{background:#059669;border-color:#059669;color:#fff}
+.pagination .page-item.disabled .page-link{background:var(--card);color:var(--muted);border-color:var(--border2)}
 
 @media print{
     .sidebar,.no-print{display:none!important}

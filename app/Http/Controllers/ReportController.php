@@ -449,10 +449,11 @@ class ReportController extends Controller
             $query->where('created_at', '<=', Carbon::parse($request->end_date, 'Asia/Manila')->endOfDay());
         }
 
-        $sales = $query->latest()->get();
+        $grandTotal = (clone $query)->sum('total_amount');
+        $sales = $query->latest()->paginate(15)->withQueryString();
         $branches = in_array($user->role, ['owner', 'admin']) ? Branch::all() : collect();
 
-        return view('reports.transaction_history', compact('sales', 'branches'));
+        return view('reports.transaction_history', compact('sales', 'branches', 'grandTotal'));
     }
 
     public function transactionData(Request $request)
@@ -479,9 +480,10 @@ class ReportController extends Controller
             $query->where('created_at', '<=', Carbon::parse($request->end_date, 'Asia/Manila')->endOfDay());
         }
 
-        $sales = $query->latest()->get();
+        $grandTotal = (clone $query)->sum('total_amount');
+        $sales = $query->latest()->paginate(15)->withQueryString();
 
-        $data = $sales->map(function ($sale) {
+        $data = $sales->getCollection()->map(function ($sale) {
             return [
                 'id'             => $sale->id,
                 'created_at'     => $sale->created_at->format('M d, Y'),
@@ -497,12 +499,20 @@ class ReportController extends Controller
                 'payment_method' => $sale->payment_method ?? 'cash',
                 'total'          => (float) $sale->total_amount,
             ];
-        });
+        })->values();
 
         return response()->json([
             'timestamp'   => now()->toIso8601String(),
             'sales'       => $data,
-            'grand_total' => round($data->sum('total'), 2),
+            'grand_total' => round((float) $grandTotal, 2),
+            'pagination'  => [
+                'current_page' => $sales->currentPage(),
+                'last_page'    => $sales->lastPage(),
+                'per_page'     => $sales->perPage(),
+                'total'        => $sales->total(),
+                'from'         => $sales->firstItem(),
+                'to'           => $sales->lastItem(),
+            ],
         ]);
     }
 

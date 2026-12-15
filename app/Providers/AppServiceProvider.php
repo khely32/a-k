@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Pagination\Paginator;
 use App\Support\BranchNotifications;
 use App\Models\StockTransfer;
 use App\Models\Inventory;
@@ -21,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Paginator::useBootstrapFive();
+
         RateLimiter::for('pos-checkout', function (Request $request) {
             return Limit::perMinute(10)
                 ->by('pos-checkout:'.($request->user()?->getKey() ?? $request->ip()))

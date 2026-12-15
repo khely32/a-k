@@ -3,39 +3,33 @@
 @section('content')
 <style>
     .tx-card {
-        background: rgba(30, 41, 59, 0.88);
-        backdrop-filter: blur(14px);
-        border: 1px solid rgba(239, 68, 68, 0.2);
+        background: var(--card);
+        border: 1px solid var(--border);
         border-radius: 20px;
         overflow: hidden;
-        box-shadow: 0 0 20px rgba(239, 68, 68, 0.08), 0 0 40px rgba(153, 27, 27, 0.08);
+        box-shadow: 0 4px 20px var(--shadow-color);
     }
     .tx-card thead th {
         color: var(--accent);
         font-size: 0.82rem;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        border-bottom: 1px solid rgba(239, 68, 68, 0.2);
-        background: linear-gradient(90deg, #111827, #1e293b);
+        border-bottom: 1px solid var(--border);
+        background: var(--surface-2);
     }
     .filter-input {
-        background: rgba(15, 23, 42, 0.8);
-        border: 1px solid rgba(239, 68, 68, 0.2);
-        color: white;
+        background: var(--input-bg);
+        border: 1px solid var(--input-border);
+        color: var(--input-text);
         padding: 8px 16px;
         border-radius: 10px;
     }
     .filter-input:focus {
         outline: none;
         border-color: var(--accent);
-        box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+        box-shadow: 0 0 0 3px rgba(255, 46, 85, 0.12);
     }
-    .filter-input option { background: #0f172a; color: white; }
-    .filter-input::-webkit-calendar-picker-indicator {
-        filter: invert(1) sepia(1) saturate(3) hue-rotate(320deg);
-        opacity: 1;
-        cursor: pointer;
-    }
+    .filter-input option { background: var(--input-bg); color: var(--input-text); }
 
     .live-badge {
         display: inline-flex;
@@ -118,7 +112,7 @@
     </div>
 
     <div class="tx-card table-responsive">
-        <table class="table table-dark table-borderless align-middle mb-0">
+        <table class="table table-borderless align-middle mb-0">
             <thead>
                 <tr>
                     <th class="px-4 py-3">#</th>
@@ -132,9 +126,7 @@
                 </tr>
             </thead>
             <tbody id="tx-tbody">
-                @php $grandTotal = 0; @endphp
                 @forelse($sales as $sale)
-                    @php $grandTotal += $sale->total_amount; @endphp
                     <tr>
                         <td class="px-4 py-3 text-cyan-300 fw-bold">#{{ $sale->id }}</td>
                         <td class="px-4 py-3">
@@ -171,11 +163,25 @@
             </tbody>
             <tfoot id="tx-tfoot">
                 <tr>
-                    <th colspan="7" class="px-4 py-3 text-end text-white">Grand Total:</th>
-                    <th class="px-4 py-3 text-end text-success fw-bold">₱{{ number_format($grandTotal, 2) }}</th>
+                    <th colspan="6" class="px-4 py-3 text-end" style="color:var(--text);">Grand Total (all filtered):</th>
+                    <th class="px-4 py-3 text-end fw-bold" style="color:var(--green);">₱{{ number_format($grandTotal ?? 0, 2) }}</th>
+                    <th></th>
                 </tr>
             </tfoot>
         </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 px-1" id="tx-pagination-wrap">
+        <div class="small text-muted" id="tx-page-info">
+            @if($sales->total() > 0)
+                Showing {{ $sales->firstItem() }}–{{ $sales->lastItem() }} of {{ $sales->total() }} transactions
+            @else
+                No transactions
+            @endif
+        </div>
+        <div id="tx-pagination-links">
+            {{ $sales->links() }}
+        </div>
     </div>
 </div>
 @endsection
@@ -187,86 +193,25 @@ document.addEventListener('DOMContentLoaded', function () {
     const startDate = document.getElementById('start-date');
     const endDate = document.getElementById('end-date');
     const resetBtn = document.getElementById('reset-filters');
-    const tbody = document.getElementById('tx-tbody');
-    const tfoot = document.getElementById('tx-tfoot');
-    const lastUpdated = document.getElementById('last-updated');
 
-    function currentQuery() {
+    function applyFilters() {
         const params = new URLSearchParams();
         if (branchFilter && branchFilter.value) params.set('branch_id', branchFilter.value);
         if (startDate && startDate.value) params.set('start_date', startDate.value);
         if (endDate && endDate.value) params.set('end_date', endDate.value);
-        return params.toString();
-    }
-
-    function fetchTransactions() {
-        const base = '{{ route("reports.transaction-data") }}';
-        const url = base + (currentQuery() ? '?' + currentQuery() : '');
-
-        fetch(url)
-            .then(res => res.json())
-            .then(data => {
-                renderRows(data.sales, data.grand_total);
-                lastUpdated.textContent = 'Updated ' + new Date().toLocaleTimeString();
-            })
-            .catch(err => console.error('Polling error:', err));
-    }
-
-    function renderRows(sales, grandTotal) {
-        if (!sales.length) {
-            tbody.innerHTML = '<tr><td colspan="8" class="text-center text-secondary py-5">No transactions found.</td></tr>';
-            tfoot.innerHTML = '<tr><th colspan="7" class="px-4 py-3 text-end text-white">Grand Total:</th>' +
-                '<th class="px-4 py-3 text-end text-success fw-bold">\u20B10.00</th></tr>';
-            return;
-        }
-
-        let rows = '';
-        sales.forEach(function (sale) {
-            let items = '';
-            sale.items.forEach(function (item) {
-                items += '<li>' + item.quantity + 'x ' + escapeHtml(item.name) + '</li>';
-            });
-            if (!items) items = '<li class="text-secondary">\u2014</li>';
-
-            rows += '<tr>' +
-                '<td class="px-4 py-3 text-cyan-300 fw-bold">#' + sale.id + '</td>' +
-                '<td class="px-4 py-3"><div>' + escapeHtml(sale.created_at) + '</div>' +
-                    '<small class="text-secondary">' + escapeHtml(sale.created_time) + '</small></td>' +
-                '<td class="px-4 py-3">' + escapeHtml(sale.branch) + '</td>' +
-                '<td class="px-4 py-3">' + escapeHtml(sale.cashier) + '</td>' +
-                '<td class="px-4 py-3"><ul class="list-unstyled mb-0 small">' + items + '</ul></td>' +
-                '<td class="px-4 py-3"><span class="text-uppercase small">' + escapeHtml(sale.payment_method) + '</span></td>' +
-                '<td class="px-4 py-3 text-end text-success fw-semibold">\u20B1' + parseFloat(sale.total).toFixed(2) + '</td>' +
-                '<td class="px-4 py-3 text-center"><a href="/pos/receipt/' + sale.id + '" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info" title="View / print receipt"><i class="bi bi-receipt"></i></a></td>' +
-            '</tr>';
-        });
-
-        tbody.innerHTML = rows;
-        tfoot.innerHTML = '<tr>' +
-            '<th colspan="7" class="px-4 py-3 text-end text-white">Grand Total:</th>' +
-            '<th class="px-4 py-3 text-end text-success fw-bold">\u20B1' + parseFloat(grandTotal).toFixed(2) + '</th>' +
-        '</tr>';
-    }
-
-    function escapeHtml(str) {
-        if (str == null) return '';
-        const div = document.createElement('div');
-        div.textContent = String(str);
-        return div.innerHTML;
+        // reset to page 1 when filters change
+        const qs = params.toString();
+        window.location.href = '{{ route("reports.transaction-history") }}' + (qs ? '?' + qs : '');
     }
 
     function resetFilters() {
-        if (branchFilter) branchFilter.value = '';
-        if (startDate) startDate.value = '';
-        if (endDate) endDate.value = '';
-        fetchTransactions();
+        window.location.href = '{{ route("reports.transaction-history") }}';
     }
 
-    if (branchFilter) branchFilter.addEventListener('change', fetchTransactions);
-    if (startDate) startDate.addEventListener('change', fetchTransactions);
-    if (endDate) endDate.addEventListener('change', fetchTransactions);
+    if (branchFilter) branchFilter.addEventListener('change', applyFilters);
+    if (startDate) startDate.addEventListener('change', applyFilters);
+    if (endDate) endDate.addEventListener('change', applyFilters);
     if (resetBtn) resetBtn.addEventListener('click', resetFilters);
-    fetchTransactions();
 });
 </script>
 @endsection
