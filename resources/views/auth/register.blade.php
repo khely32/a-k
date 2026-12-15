@@ -1,6 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('ak-theme');
+                if (t !== 'light' && t !== 'dark') {
+                    t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+                }
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>A&K &mdash; Registration</title>
@@ -105,6 +116,24 @@
         .version-tag{text-align:center;margin-top:24px;font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:4px;color:rgba(239,68,68,.18);animation:wrapperIn 1s ease-out 1.5s both}
 
         @media(max-width:480px){.login-card{width:92vw;padding:30px 24px}.logo-text{font-size:1.6rem;letter-spacing:4px}.logo-badge{width:65px;height:65px}}
+    
+        /* Theme toggle */
+        .auth-theme-toggle{position:fixed;top:18px;right:18px;z-index:100;width:42px;height:42px;border-radius:12px;border:1px solid rgba(239,68,68,.2);background:rgba(17,19,24,.7);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(10px);transition:all .2s}
+        .auth-theme-toggle:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+        [data-theme="light"] body{background:#F3F6FB !important;color:#111827}
+        [data-theme="light"] .bg-scene{background:radial-gradient(ellipse at 15% 50%,rgba(239,68,68,.05) 0%,transparent 55%),radial-gradient(ellipse at 85% 20%,rgba(239,68,68,.04) 0%,transparent 45%),linear-gradient(180deg,#F8FAFC,#EEF2F7 45%,#F8FAFC) !important}
+        [data-theme="light"] .carbon-overlay,[data-theme="light"] .grid-overlay,[data-theme="light"] .speed-lines,[data-theme="light"] .particles,[data-theme="light"] .gear-wrap,[data-theme="light"] .glow-top,[data-theme="light"] .glow-bottom{opacity:.18}
+        [data-theme="light"] .login-card,[data-theme="light"] .register-card,[data-theme="light"] .card,[data-theme="light"] .auth-card{background:rgba(255,255,255,.94) !important;border-color:rgba(239,68,68,.15) !important;box-shadow:0 20px 50px rgba(15,23,42,.10) !important}
+        [data-theme="light"] .card-title,[data-theme="light"] .logo-text{color:#111827 !important;-webkit-text-fill-color:#111827 !important;background:none !important}
+        [data-theme="light"] .card-sub,[data-theme="light"] .version-tag,[data-theme="light"] .status-label,[data-theme="light"] .logo-sub{color:#6B7280 !important}
+        [data-theme="light"] .fg label,[data-theme="light"] label{color:#b91c1c}
+        [data-theme="light"] .fg input,[data-theme="light"] .fg select,[data-theme="light"] input,[data-theme="light"] select,[data-theme="light"] textarea{background:#fff !important;border-color:#D1D5DB !important;color:#111827 !important}
+        [data-theme="light"] .fg input::placeholder,[data-theme="light"] input::placeholder{color:#9CA3AF !important}
+        [data-theme="light"] .fg input:focus,[data-theme="light"] input:focus,[data-theme="light"] select:focus,[data-theme="light"] textarea:focus{background:#fff !important;border-color:rgba(239,68,68,.45) !important;box-shadow:0 0 0 4px rgba(239,68,68,.08) !important}
+        [data-theme="light"] .login-links .div{background:rgba(0,0,0,.1)}
+        [data-theme="light"] .login-links a,[data-theme="light"] a{color:#dc2626}
+        [data-theme="light"] .auth-theme-toggle{background:rgba(255,255,255,.9);color:#111827;border-color:rgba(15,23,42,.12)}
+        [data-theme="light"] .preloader{background:#F3F6FB}
     </style>
 </head>
 <body>
@@ -113,6 +142,11 @@
         <div class="preloader-ring"></div>
         <div class="preloader-text">INITIALIZING</div>
     </div>
+
+    <button type="button" class="auth-theme-toggle" id="authThemeToggle" title="Switch theme" aria-label="Switch theme">
+        <i class="bi bi-sun-fill" id="authThemeIcon"></i>
+    </button>
+
 
     <div class="bg-scene"></div>
     <div class="carbon-overlay"></div>
@@ -293,6 +327,24 @@
 
         bindPasswordToggle('togglePassword', 'password', 'passwordEyeIcon');
         bindPasswordToggle('togglePasswordConfirm', 'password_confirmation', 'passwordConfirmEyeIcon');
+    </script>
+
+    <script>
+        (function () {
+            var btn = document.getElementById('authThemeToggle');
+            var icon = document.getElementById('authThemeIcon');
+            function applyTheme(theme, persist) {
+                document.documentElement.setAttribute('data-theme', theme);
+                if (icon) icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+                if (btn) btn.setAttribute('title', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+                if (persist) { try { localStorage.setItem('ak-theme', theme); } catch (e) {} }
+            }
+            applyTheme(document.documentElement.getAttribute('data-theme') || 'dark', false);
+            if (btn) btn.addEventListener('click', function () {
+                var current = document.documentElement.getAttribute('data-theme') || 'dark';
+                applyTheme(current === 'dark' ? 'light' : 'dark', true);
+            });
+        })();
     </script>
 </body>
 </html>

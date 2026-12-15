@@ -70,7 +70,7 @@
                         @if($loop->first) 🏢 @else 🏪 @endif
                     </div>
                     <div style="flex:1;">
-                        <div class="fw-bold" style="color:#fff;font-size:1.1rem;">{{ $branch->branch_name }}</div>
+                        <div class="fw-bold" style="color:var(--text);font-size:1.1rem;">{{ $branch->branch_name }}</div>
                         <div style="color:var(--text-muted);font-size:0.85rem;">
                             <i class="bi bi-geo-alt me-1"></i> {{ $branch->address ?? $branch->location ?? 'No address' }}
                         </div>
@@ -103,7 +103,7 @@
                         <span style="color:#ef4444;">🚫 {{ $branch->out_of_stock }}</span> Out
                     </div>
                     <div style="font-size:0.8rem;color:var(--text-muted);">
-                        Stock: <span style="color:#fff;font-weight:600;">{{ $branch->total_stock }}</span>
+                        Stock: <span style="color:var(--text);font-weight:600;">{{ $branch->total_stock }}</span>
                     </div>
                 </div>
 
@@ -140,7 +140,7 @@
                 <tbody>
                     @foreach($branches as $branch)
                     <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
-                        <td class="ps-4 fw-bold" style="color:#fff;">{{ $branch->branch_name }}</td>
+                        <td class="ps-4 fw-bold" style="color:var(--text);">{{ $branch->branch_name }}</td>
                         <td style="color:var(--text-muted);">{{ $branch->address ?? $branch->location ?? '—' }}</td>
                         <td class="text-center fw-bold" style="color:var(--cyan);">{{ $branch->products_count }}</td>
                         <td class="text-center" style="color:var(--pink);">{{ $branch->users_count }}</td>
@@ -170,7 +170,7 @@
     @else
     <div class="text-center py-5" style="color:var(--text-muted);">
         <div style="font-size:4rem;margin-bottom:16px;opacity:0.3;">🏢</div>
-        <h4 class="fw-bold mb-2" style="color:#fff;">No Branches Yet</h4>
+        <h4 class="fw-bold mb-2" style="color:var(--text);">No Branches Yet</h4>
         <p>Create your first branch to start managing locations.</p>
         <a href="{{ route('branches.create') }}" class="btn" style="background:rgba(0,229,255,0.1);color:var(--cyan);border:1px solid rgba(0,229,255,0.3);border-radius:8px;padding:10px 24px;">
             <i class="bi bi-plus-lg me-1"></i> Add Branch
