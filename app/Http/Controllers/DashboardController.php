@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Http\Controllers;
 
@@ -16,100 +16,77 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         $branchId = $user->branch_id;
+        $isOwner = in_array($user->role, ['owner', 'admin'], true);
 
-        if (in_array($user->role, ['owner', 'admin'], true)) {
-            $totalSales = Sale::where('branch_id', $branchId)->today()->sum('total_amount');
-            $totalProducts = Inventory::where('branch_id', $branchId)->distinct('product_id')->count('product_id');
-            $totalInventory = Inventory::where('branch_id', $branchId)->sum('quantity');
-            $lowStock = Inventory::where('branch_id', $branchId)
-                ->where('quantity', '>', 0)->where('quantity', '<=', 5)->count();
-            $outOfStock = Inventory::where('branch_id', $branchId)->where('quantity', 0)->count();
-            $awaitingApproval = StockTransfer::where('from_branch_id', $branchId)
-                ->where('status', 'pending')
-                ->count();
+        // Owner/admin sees all-branch totals; staff sees only their branch.
+        $statsScope = $isOwner ? null : $branchId;
 
-$inventoryValue = Inventory::where('inventories.branch_id', $branchId)
-                ->join('products', 'inventories.product_id', '=', 'products.id')
-                ->selectRaw('SUM(inventories.quantity * products.price) as total')
-                ->value('total') ?? 0;
+        $salesQuery = Sale::query();
+        $inventoryQuery = Inventory::query()->where('inventories.branch_id', '>', 0);
+        $transferQuery = StockTransfer::query()->where('status', 'pending');
 
-            $topProducts = Inventory::where('inventories.branch_id', $branchId)
-                ->with('product')
-                ->orderByDesc('inventories.quantity')
-                ->take(5)
-                ->get();
-
-            $recentSales = Sale::where('branch_id', $branchId)
-                ->with(['user', 'items.product'])
-                ->latest()
-                ->take(5)
-                ->get();
-
-            $branchSummary = Branch::orderBy('id')->get()->map(function ($branch) {
-                $branch->product_count = Inventory::where('branch_id', $branch->id)->count();
-                $branch->total_qty = Inventory::where('branch_id', $branch->id)->sum('quantity');
-                return $branch;
-            });
-
-            $stats = [
-                'total_sales'     => $totalSales,
-                'active_products' => $totalProducts,
-                'low_stock'       => $lowStock,
-                'out_of_stock'    => $outOfStock,
-                'total_transfers' => $awaitingApproval,
-                'total_products'  => $totalProducts,
-                'total_inventory' => $totalInventory,
-                'inventory_value' => $inventoryValue,
-            ];
-
-            return view('dashboard', compact('user', 'stats', 'topProducts', 'recentSales', 'branchSummary'));;
+        if ($statsScope) {
+            $salesQuery->where('branch_id', $statsScope);
+            $inventoryQuery->where('inventories.branch_id', $statsScope);
+            $transferQuery->where('from_branch_id', $statsScope);
         }
 
-        // Staff
-        $totalSales = Sale::where('branch_id', $branchId)->today()->sum('total_amount');
-        $totalProducts = Inventory::where('branch_id', $branchId)->distinct('product_id')->count('product_id');
-        $totalInventory = Inventory::where('branch_id', $branchId)->sum('quantity');
-        $lowStock = Inventory::where('branch_id', $branchId)
-            ->where('quantity', '>', 0)->where('quantity', '<=', 5)->count();
-        $outOfStock = Inventory::where('branch_id', $branchId)->where('quantity', 0)->count();
-        $awaitingApproval = StockTransfer::where('from_branch_id', $branchId)
-            ->where('status', 'pending')
-            ->count();
+        $totalSales = (clone $salesQuery)->today()->sum('total_amount');
+        $totalRevenueAllTime = (clone $salesQuery)->sum('total_amount');
+        $totalProducts = (clone $inventoryQuery)->distinct('product_id')->count('product_id');
+        $totalInventory = (clone $inventoryQuery)->sum('quantity');
+        $lowStock = (clone $inventoryQuery)->where('quantity', '>', 0)->where('quantity', '<=', 5)->count();
+        $outOfStock = (clone $inventoryQuery)->where('quantity', 0)->count();
+        $awaitingApproval = (clone $transferQuery)->count();
 
-        $inventoryValue = Inventory::where('inventories.branch_id', $branchId)
-            ->join('products', 'inventories.product_id', '=', 'products.id')
+        $inventoryValueQuery = Inventory::query()
+            ->join('products', 'inventories.product_id', '=', 'products.id');
+        if ($statsScope) {
+            $inventoryValueQuery->where('inventories.branch_id', $statsScope);
+        }
+        $inventoryValue = $inventoryValueQuery
             ->selectRaw('SUM(inventories.quantity * products.price) as total')
             ->value('total') ?? 0;
 
-        $topProducts = Inventory::where('inventories.branch_id', $branchId)
-            ->with('product')
-            ->orderByDesc('inventories.quantity')
-            ->take(5)
-            ->get();
+        $topProductsQuery = Inventory::query()->with('product')->orderByDesc('inventories.quantity');
+        if ($statsScope) {
+            $topProductsQuery->where('inventories.branch_id', $statsScope);
+        }
+        $topProducts = $topProductsQuery->take(5)->get();
 
-        $recentSales = Sale::where('branch_id', $branchId)
-            ->with(['user', 'items.product'])
-            ->latest()
-            ->take(5)
-            ->get();
+        $recentSalesQuery = Sale::with(['user', 'items.product'])->latest();
+        if ($statsScope) {
+            $recentSalesQuery->where('branch_id', $statsScope);
+        }
+        $recentSales = $recentSalesQuery->take(5)->get();
 
-        $branchSummary = Branch::where('id', $branchId)->get()->map(function ($branch) {
+        $branchesQuery = Branch::orderBy('id');
+        if (!$isOwner) {
+            $branchesQuery->where('id', $branchId);
+        }
+
+        $branchSummary = $branchesQuery->get()->map(function ($branch) {
             $branch->product_count = Inventory::where('branch_id', $branch->id)->count();
             $branch->total_qty = Inventory::where('branch_id', $branch->id)->sum('quantity');
+            $branch->daily_revenue = Sale::where('branch_id', $branch->id)->today()->sum('total_amount');
+            $branch->total_revenue = Sale::where('branch_id', $branch->id)->sum('total_amount');
+            $branch->low_stock = Inventory::where('branch_id', $branch->id)->where('quantity', '>', 0)->where('quantity', '<=', 5)->count();
+            $branch->out_of_stock = Inventory::where('branch_id', $branch->id)->where('quantity', 0)->count();
             return $branch;
         });
 
         $stats = [
-            'total_sales'     => $totalSales,
-            'active_products' => $totalProducts,
-            'low_stock'       => $lowStock,
-            'out_of_stock'    => $outOfStock,
-            'total_transfers' => $awaitingApproval,
-            'total_products'  => $totalProducts,
-            'total_inventory' => $totalInventory,
-            'inventory_value' => $inventoryValue,
+            'total_sales'          => $totalSales,
+            'total_revenue_all_time' => $totalRevenueAllTime,
+            'active_products'      => $totalProducts,
+            'low_stock'            => $lowStock,
+            'out_of_stock'         => $outOfStock,
+            'total_transfers'      => $awaitingApproval,
+            'total_products'       => $totalProducts,
+            'total_inventory'      => $totalInventory,
+            'inventory_value'      => $inventoryValue,
         ];
 
-        return view('dashboard', compact('user', 'stats', 'topProducts', 'recentSales', 'branchSummary'));
+        return view('dashboard', compact('user', 'stats', 'topProducts', 'recentSales', 'branchSummary', 'isOwner'));
     }
 }

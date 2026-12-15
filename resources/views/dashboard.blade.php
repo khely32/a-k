@@ -166,13 +166,13 @@
     <div class="col-xl-3 col-md-6">
         <div class="kpi">
             <div class="kpi-top">
-                <span class="kpi-label">Total Revenue (Today)</span>
+                <span class="kpi-label">{{ $isOwner ? "Today's Revenue (All Branches)" : 'Total Revenue (Today)' }}</span>
                 <div class="kpi-icon-wrap eye-toggle" onclick="toggleRevenue()" title="Toggle visibility">
                     <i class="bi bi-eye" id="eyeIcon" style="color:var(--green)"></i>
                 </div>
             </div>
             <div class="kpi-val neon-val-green" style="color:var(--green)" id="kpi-revenue" data-masked="true" data-raw="₱{{ number_format($stats['total_sales'], 2) }}">₱***.**</div>
-            <div class="kpi-sub"><span class="up"><i class="bi bi-arrow-up-short"></i>Live total</span> &mdash; Today's branch revenue, resets at midnight</div>
+            <div class="kpi-sub"><span class="up"><i class="bi bi-arrow-up-short"></i>Live total</span> &mdash; {{ $isOwner ? "Today's combined revenue across all branches" : "Today's branch revenue, resets at midnight" }}</div>
             <div class="kpi-chart"><canvas id="revKpiChart"></canvas></div>
         </div>
     </div>
@@ -180,11 +180,11 @@
     <div class="col-xl-3 col-md-6">
         <div class="kpi">
             <div class="kpi-top">
-                <span class="kpi-label">Active Stock Items</span>
+                <span class="kpi-label">{{ $isOwner ? 'Active Stock Items (All Branches)' : 'Active Stock Items' }}</span>
                 <div class="kpi-icon-wrap" style="background:rgba(0,229,255,.1)"><i class="bi bi-box-seam" style="color:var(--cyan)"></i></div>
             </div>
             <div class="kpi-val neon-val-cyan" style="color:var(--cyan)" id="kpi-inventory">{{ number_format($stats['total_inventory']) }}</div>
-            <div class="kpi-sub"><span class="up" style="color:var(--cyan)"><i class="bi bi-arrow-up-short"></i>Units available</span> &mdash; Unique items registered in database</div>
+            <div class="kpi-sub"><span class="up" style="color:var(--cyan)"><i class="bi bi-arrow-up-short"></i>Units available</span> &mdash; {{ $isOwner ? 'Unique items across all branches' : 'Unique items registered in database' }}</div>
             <div class="kpi-chart"><canvas id="cyanKpiChart"></canvas></div>
         </div>
     </div>
@@ -192,7 +192,7 @@
     <div class="col-xl-3 col-md-6">
         <div class="kpi" style="padding:12px 16px">
             <div class="kpi-top" style="margin-bottom:8px">
-                <span class="kpi-label">Stock Alerts (All Branches)</span>
+                <span class="kpi-label">{{ $isOwner ? 'Stock Alerts (All Branches)' : 'Stock Alerts' }}</span>
                 <div class="kpi-icon-wrap" style="background:rgba(255,193,7,.1)"><i class="bi bi-exclamation-triangle" style="color:var(--yellow)"></i></div>
             </div>
             <div class="alerts-split">
@@ -213,7 +213,7 @@
     <div class="col-xl-3 col-md-6">
         <div class="kpi">
             <div class="kpi-top">
-                <span class="kpi-label">Total Transfers</span>
+                <span class="kpi-label">{{ $isOwner ? 'Pending Transfers (All Branches)' : 'Total Transfers' }}</span>
                 <div class="kpi-icon-wrap" style="background:rgba(213,0,249,.1)"><i class="bi bi-arrow-left-right" style="color:var(--purple)"></i></div>
             </div>
             <div class="kpi-val neon-val-purple" style="color:var(--purple)" id="kpi-pending">{{ $stats['total_transfers'] }}</div>
@@ -223,16 +223,16 @@
     </div>
 </div>
 
-<!-- ═══ INVENTORY VALUE ═══ -->
+<!-- ALL-TIME REVENUE -->
 <div class="row g-3 mb16">
     <div class="col-12">
         <div class="dc">
             <div class="dc-body">
                 <div class="rv-row">
                     <div class="rv-left">
-                        <div class="kpi-label" style="margin-bottom:4px"><i class="bi bi-database" style="margin-right:3px;color:var(--cyan)"></i> Total Inventory Value</div>
-                        <div class="kpi-val neon-val-cyan" style="color:var(--green);font-size:1.3rem" id="kpi-invvalue">₱{{ number_format($stats['inventory_value'], 2) }}</div>
-                        <div class="kpi-sub" style="margin-top:4px"><span class="up">Quantity &times; Unit Price</span></div>
+                        <div class="kpi-label" style="margin-bottom:4px"><i class="bi bi-graph-up-arrow" style="margin-right:3px;color:var(--cyan)"></i> {{ $isOwner ? 'Total Revenue (All Branches, All-Time)' : 'Total Revenue (All-Time)' }}</div>
+                        <div class="kpi-val neon-val-cyan" style="color:var(--green);font-size:1.3rem" id="kpi-invvalue">?{{ number_format($stats['total_revenue_all_time'] ?? 0, 2) }}</div>
+                        <div class="kpi-sub" style="margin-top:4px"><span class="up">{{ $isOwner ? 'Combined sales total from every branch' : 'Combined sales total for this branch' }}</span></div>
                     </div>
                     <div class="rv-chart"><canvas id="invChart"></canvas></div>
                 </div>
@@ -240,9 +240,65 @@
         </div>
     </div>
 </div>
+</div>
+
+<!-- BRANCH DASHBOARDS -->
+<div class="row g-3 mb16">
+    <div class="col-12">
+        <div class="dc" style="height:100%">
+            <div class="dc-head">
+                <h5>{{ $isOwner ? 'Branch Dashboards' : 'My Branch' }}</h5>
+                @if($isOwner)
+                    <span style="font-size:0.68rem;color:var(--muted);font-weight:600">Daily &amp; all-time revenue per branch (visible on load)</span>
+                @endif
+            </div>
+            <div class="dc-body">
+                <div class="row g-3">
+                    @foreach($branchSummary as $br)
+                        <div class="{{ $isOwner ? 'col-xl-3 col-md-6' : 'col-xl-4 col-md-6' }}">
+                            <div class="br {{ $br->id == $user->branch_id ? 'active-br' : '' }}" style="text-align:left;min-height:{{ $isOwner ? '190px' : 'auto' }}">
+                                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                                    <div>
+                                        <div class="br-name" style="margin-bottom:2px">{{ optional($br)->isMainBranch() ? 'Main Branch' : ($br->branch_name ?? 'Branch') }}</div>
+                                        <div style="font-size:0.65rem;color:var(--muted);font-weight:600">{{ $br->location ?? 'No location set' }}</div>
+                                    </div>
+                                    @if($br->id == $user->branch_id)
+                                        <span style="font-size:0.58rem;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(0,229,255,.12);color:var(--cyan);white-space:nowrap">YOUR BRANCH</span>
+                                    @endif
+                                </div>
+
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+                                    <div style="background:var(--surface-2);border:1px solid var(--border2);border-radius:10px;padding:10px 10px;">
+                                        <div style="font-size:0.58rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Today's Revenue</div>
+                                        <div style="font-size:1.05rem;font-weight:800;color:var(--green);line-height:1.1">?{{ number_format($br->daily_revenue ?? 0, 2) }}</div>
+                                    </div>
+                                    <div style="background:var(--surface-2);border:1px solid var(--border2);border-radius:10px;padding:10px 10px;">
+                                        <div style="font-size:0.58rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Total Revenue</div>
+                                        <div style="font-size:1.05rem;font-weight:800;color:var(--cyan);line-height:1.1">?{{ number_format($br->total_revenue ?? 0, 2) }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="br-stats" style="justify-content:space-between;gap:8px">
+                                    <div><div class="br-stat-val" style="color:var(--text);font-size:0.95rem">{{ $br->product_count }}</div><div class="br-stat-lbl">Products</div></div>
+                                    <div><div class="br-stat-val" style="color:var(--green);font-size:0.95rem">{{ number_format($br->total_qty) }}</div><div class="br-stat-lbl">Inventory</div></div>
+                                    <div><div class="br-stat-val" style="color:var(--yellow);font-size:0.95rem">{{ $br->low_stock ?? 0 }}</div><div class="br-stat-lbl">Low</div></div>
+                                    <div><div class="br-stat-val" style="color:var(--accent);font-size:0.95rem">{{ $br->out_of_stock ?? 0 }}</div><div class="br-stat-lbl">Out</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
 
 <!-- ═══ TOP PRODUCTS + STOCK STATUS + TRANSACTIONS ═══ -->
 <div class="row g-3 mb16">
+    @if(!$isOwner)
     <!-- Insights: Top Products -->
     <div class="col-xl-5">
         <div class="dc" style="height:100%">
@@ -295,8 +351,9 @@
             </div>
         </div>
     </div>
+    @endif
     <!-- Recent Transactions -->
-    <div class="col-xl-4">
+    <div class="{{ $isOwner ? 'col-12' : 'col-xl-4' }}">
         <div class="dc" style="height:100%">
             <div class="dc-head"><h5>Recent Transactions</h5><a href="{{ route('reports.transaction-history') }}">View All</a></div>
             <div class="dc-body" style="padding:6px 18px;max-height:260px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,46,85,.06) transparent">
@@ -320,51 +377,6 @@
     </div>
 </div>
 
-<!-- ═══ BRANCH SUMMARY + PROMO ═══ -->
-<div class="row g-3">
-    <div class="col-xl-8">
-        <div class="dc" style="height:100%">
-            <div class="dc-head"><h5>Branch Summary</h5></div>
-            <div class="dc-body">
-                <div class="row g-3">
-                    @foreach($branchSummary as $br)
-                        <div class="col-xl-3 col-md-6">
-                            <div class="br {{ $br->id == $user->branch_id ? 'active-br' : '' }}">
-                                <div class="br-name">{{ optional($br)->isMainBranch() ? 'Main Branch' : ($br->branch_name ?? '—') }}</div>
-                                <div class="br-stats">
-                                    <div><div class="br-stat-val" style="color:var(--cyan)">{{ $br->product_count }}</div><div class="br-stat-lbl">Products</div></div>
-                                    <div><div class="br-stat-val" style="color:var(--green)">{{ number_format($br->total_qty) }}</div><div class="br-stat-lbl">Inventory</div></div>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-4">
-        <div class="promo" style="height:100%">
-            <svg class="promo-bike" viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M30 100 Q40 60 80 55 Q100 50 120 55 L150 70 Q160 75 155 85 L140 95 Q135 98 125 95 L95 85 Q85 80 80 85 L70 100" stroke="#FF2E55" stroke-width="1.5" fill="rgba(255,46,85,0.05)"/>
-                <circle cx="50" cy="100" r="18" stroke="#FF2E55" stroke-width="1.5" fill="none"/>
-                <circle cx="50" cy="100" r="8" stroke="#FF2E55" stroke-width="1" fill="none" opacity=".5"/>
-                <circle cx="140" cy="95" r="18" stroke="#FF2E55" stroke-width="1.5" fill="none"/>
-                <circle cx="140" cy="95" r="8" stroke="#FF2E55" stroke-width="1" fill="none" opacity=".5"/>
-                <path d="M80 55 L90 40 Q92 38 95 40 L100 50" stroke="#FF2E55" stroke-width="1.2" fill="none"/>
-                <path d="M120 55 L115 42 Q113 38 110 40 L105 48" stroke="#FF2E55" stroke-width="1.2" fill="none"/>
-                <path d="M150 70 L165 65 Q168 64 170 66 L172 70" stroke="#FF2E55" stroke-width="1" fill="none" opacity=".7"/>
-                <ellipse cx="100" cy="75" rx="40" ry="15" fill="rgba(255,46,85,0.03)"/>
-            </svg>
-            <div class="promo-brand">A&K PARTS</div>
-            <div class="promo-tag">
-                <strong>Quality Parts.<br>Reliable Performance.</strong>
-                Management Center &mdash; Trusted motorcycle parts &amp; accessories for every rider.
-                <span class="promo-badge">v1.0</span>
-            </div>
-        </div>
-    </div>
-</div>
-
 <script>
 document.addEventListener('DOMContentLoaded', function(){
     var R='#FF2E55',G='#00E676',Y='#FFC107',P='#D500F9',C='#00E5FF',M='#FF007F';
@@ -382,16 +394,17 @@ document.addEventListener('DOMContentLoaded', function(){
     var gc=document.getElementById('gaugeChart');
     if(gc) new Chart(gc.getContext('2d'),{type:'doughnut',data:{labels:['Pending','Done'],datasets:[{data:[{{ $stats['total_transfers'] }},Math.max(10-{{ $stats['total_transfers'] }},1)],backgroundColor:[P,'rgba(255,255,255,0.04)'],borderWidth:0}]},options:{responsive:false,cutout:'78%',rotation:-90,circumference:180,plugins:{legend:{display:false},tooltip:{enabled:false}}}});
 
-    /* Inv sparkline */
+    /* Revenue sparkline */
     var ic=document.getElementById('invChart');
-    if(ic) new Chart(ic.getContext('2d'),{type:'line',data:{labels:['M','T','W','T','F','S','S'],datasets:[{data:[0,0,0,0,0,0,{{ $stats['inventory_value'] }}],borderColor:C,backgroundColor:'rgba(0,229,255,0.06)',fill:true,tension:.4,pointRadius:0,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}});
+    if(ic) new Chart(ic.getContext('2d'),{type:'line',data:{labels:['M','T','W','T','F','S','S'],datasets:[{data:[0,0,0,0,0,0,{{ $stats['total_revenue_all_time'] ?? 0 }}],borderColor:C,backgroundColor:'rgba(0,229,255,0.06)',fill:true,tension:.4,pointRadius:0,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}});
 
     /* Stock Donut */
     var inst={{ $stats['active_products'] - $stats['low_stock'] - $stats['out_of_stock'] }};
     var low={{ $stats['low_stock'] }};
     var oos={{ $stats['out_of_stock'] }};
     var tot=inst+low+oos;
-    document.getElementById('stock-pct').textContent=(tot>0?Math.round(inst/tot*100):100)+'%';
+    var stockPctEl=document.getElementById('stock-pct');
+    if(stockPctEl) stockPctEl.textContent=(tot>0?Math.round(inst/tot*100):100)+'%';
     var sc=document.getElementById('stockDonut');
     if(sc) new Chart(sc.getContext('2d'),{type:'doughnut',data:{labels:['Well Stocked','Low Stock','Out of Stock'],datasets:[{data:[inst,low,oos],backgroundColor:[G,Y,R],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'72%',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.label+': '+c.raw}}}}}});
 
